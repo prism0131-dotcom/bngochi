@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>binneulgochi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: linear-gradient(135deg, #d8f1ff 0%, #f5e6ff 50%, #ffd9ec 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    .app-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      padding: 18px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 주변 돌고래 장식 - 터치 방해 방지 */
+    .deco-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .dolphin {
+      position: absolute;
+      font-size: 28px;
+      filter: drop-shadow(0 4px 8px rgba(102, 166, 255, 0.25));
+      animation: floatDolphin 3.4s ease-in-out infinite;
+    }
+
+    .dolphin.d1 { top: 8px; left: 16px; animation-delay: 0s; }
+    .dolphin.d2 { top: 14px; right: 18px; transform: scaleX(-1); animation-delay: 0.9s; }
+    .dolphin.d3 { bottom: 16px; left: 20px; animation-delay: 1.5s; }
+    .dolphin.d4 { bottom: 12px; right: 20px; transform: scaleX(-1); animation-delay: 2.1s; }
+
+    .bubble {
+      position: absolute;
+      font-size: 14px;
+      opacity: 0.7;
+      animation: floatBubble 4s ease-in-out infinite;
+    }
+    .bubble.b1 { top: 48px; left: 46px; }
+    .bubble.b2 { top: 52px; right: 48px; animation-delay: 1.2s; }
+
+    @keyframes floatDolphin {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-5px) scale(1.1); }
+    }
+
+    /* 다마고치 본체 */
+    .device {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(180deg, #b8e4ff 0%, #e4d7ff 52%, #ffc6e2 100%);
+      border-radius: 48% 48% 44% 44% / 42% 42% 38% 38%;
+      padding: 24px 20px 26px;
+      box-shadow:
+        0 18px 36px rgba(133, 152, 214, 0.32),
+        inset 0 6px 14px rgba(255, 255, 255, 0.85),
+        inset 0 -8px 16px rgba(219, 138, 184, 0.35);
+      border: 4px solid rgba(255, 255, 255, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 선명한 파스텔 블루·핑크 그라데이션 타이틀 */
+    .title-badge {
+      background: #ffffff;
+      padding: 6px 22px 7px;
+      border-radius: 999px;
+      box-shadow:
+        0 5px 14px rgba(136, 84, 208, 0.22),
+        inset 0 -2px 5px rgba(235, 215, 255, 0.65);
+      border: 2.5px solid #f2e8ff;
+      margin-bottom: 10px;
+      transform: rotate(-1.5deg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .title-text {
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 0.9px;
+      background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
+    }
+
+    /* 게이지 바 */
+    .status-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 10px;
+      margin-bottom: 8px;
+      min-height: 20px;
+    }
+
+    .gauge-hearts {
+      display: flex;
+      gap: 4px;
+      font-size: 15px;
+    }
+
+    /* 액정 화면 */
+    .screen-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 280px;
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 8px;
+      box-shadow:
+        inset 0 3px 8px rgba(105, 132, 189, 0.25),
+        0 4px 12px rgba(255, 255, 255, 0.7);
+      border: 3px solid #f4f8ff;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 19px;
+      overflow: hidden;
+      background: #eef6ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-el {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .media-el.active {
+      display: block;
+    }
+
+    /* 도트 & Zzz 이펙트 레이어 */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    .falling-item {
+      position: absolute;
+      top: -28px;
+      font-size: 20px;
+      font-weight: 900;
+      animation: fallDown linear forwards;
+      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.9);
+    }
+
+    .zzz-text {
+      color: #5c88da;
+      font-family: "Courier New", monospace;
+      letter-spacing: -1px;
+    }
+
+    @keyframes fallDown {
+      0% {
+        transform: translateY(0px) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(300px) rotate(12deg);
+        opacity: 0;
+      }
+    }
+
+    /* 긴급 카운트다운 뱃지 */
+    .timer-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 6;
+      background: #ff4d79;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 3px 8px rgba(255, 77, 121, 0.45);
+      display: none;
+      animation: pulseAlert 0.6s infinite alternate;
+    }
+
+    .timer-pill.show {
+      display: inline-block;
+    }
+
+    @keyframes pulseAlert {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    /* 멘트 박스 */
+    .dialogue-box {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      z-index: 6;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #d7e6ff;
+      border-radius: 14px;
+      padding: 9px 10px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(45, 65, 110, 0.16);
+      pointer-events: none;
+    }
+
+    .dialogue-sub {
+      display: none;
+    }
+
+    .dialogue-main {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #2c3859;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    /* 꾸미기 선택 미니 패널 */
+    .deco-drawer {
+      width: 100%;
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 16px;
+      padding: 8px;
+      display: none;
+      gap: 6px;
+      justify-content: space-between;
+      box-shadow: 0 4px 10px rgba(114, 137, 194, 0.18);
+    }
+
+    .deco-drawer.open {
+      display: flex;
+    }
+
+    .deco-chip {
+      flex: 1;
+      border: 2px solid #e2ecff;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .deco-chip.active {
+      border-color: #ff85b3;
+      background: #fff0f6;
+    }
+
+    .deco-chip .emoji {
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .deco-chip .label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #4f6396;
+    }
+
+    /* 하단 4개 조작 버튼 */
+    .controls {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 2.5px solid #ffffff;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #eef5ff 100%);
+      padding: 9px 2px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(118, 141, 199, 0.26);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      touch-action: manipulation;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.93);
+      box-shadow: 0 2px 6px rgba(118, 141, 199, 0.2);
+    }
+
+    .ctrl-btn .btn-icon {
+      font-size: 26px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .ctrl-btn .btn-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #4f6396;
+      letter-spacing: -0.3px;
+      line-height: 1.1;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn.done {
+      background: linear-gradient(180deg, #f3f6fc 0%, #e4ebf7 100%);
+      opacity: 0.72;
+    }
+
+    .ctrl-btn.locked {
+      opacity: 0.52;
+    }
+
+    .ctrl-btn.urgent {
+      border-color: #ff4d79;
+      background: linear-gradient(180deg, #fff5f8 0%, #ffd6e2 100%);
+      animation: urgentShake 0.45s infinite alternate;
+    }
+
+    @keyframes urgentShake {
+      from { transform: scale(1) rotate(-2deg); }
+      to { transform: scale(1.06) rotate(2deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- 주변 돌고래 아이콘 장식 -->
+    <div class="deco-layer" aria-hidden="true">
+      <span class="dolphin d1">🐬</span>
+      <span class="dolphin d2">🐬</span>
+      <span class="dolphin d3">🐬</span>
+      <span class="dolphin d4">🐬</span>
+      <span class="bubble b1">🫧</span>
+      <span class="bubble b2">🫧</span>
+    </div>
+
+    <div class="device">
+      <div class="title-badge">
+        <span class="title-text">binneulgochi</span>
+      </div>
+
+      <div class="status-bar">
+        <div class="gauge-hearts" id="gaugeDisplay">🤍🤍</div>
+      </div>
+
+      <div class="screen-frame">
+        <div class="screen">
+          <!-- 이미지 및 비디오 요소 -->
+          <img id="screenImg" class="media-el active" src="./videos/sleep.jpg" alt="binneulgochi" />
+          <video
+            id="screenVideo"
+            class="media-el"
+            playsinline
+            webkit-playsinline
+            muted
+            preload="auto"
+          ></video>
+
+          <!-- 도트 & Zzz 떨어지는 효과 -->
+          <div class="fx-layer" id="fxLayer"></div>
+
+          <!-- 긴급 타이머 -->
+          <div class="timer-pill" id="timerPill">5초</div>
+
+          <!-- 하얀 배경이 깔린 멘트 박스 -->
+          <div class="dialogue-box">
+            <div class="dialogue-sub" id="subMent"></div>
+            <div class="dialogue-main" id="mainMent">누늘 못 떠</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 꾸미기 선택 영역 -->
+      <div class="deco-drawer" id="decoDrawer">
+        <button type="button" class="deco-chip" data-deco="strawberry">
+          <span class="emoji">🍓</span>
+          <span class="label">딸기</span>
+        </button>
+        <button type="button" class="deco-chip" data-deco="redpanda">
+          <span class="emoji">🦝</span>
+          <span class="label">랫서</span>
+        </button>
+        <button type="button" class="deco-chip" data-deco="rabbit">
+          <span class="emoji">🐰</span>
+          <span class="label">토끼</span>
+        </button>
+      </div>
+
+      <!-- 하단 4개 버튼: 하트, 두리안, 말벌 아저씨, 꾸미기 -->
+      <div class="controls">
+        <button type="button" class="ctrl-btn" id="btnHeart">
+          <span class="btn-icon">💖</span>
+          <span class="btn-label">하트</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="btnDurian">
+          <span class="btn-icon">🍈</span>
+          <span class="btn-label">두리안</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="btnWasp">
+          <span class="btn-icon">🐝</span>
+          <span class="btn-label">말벌 아저씨</span>
+        </button>
+        <button type="button" class="ctrl-btn locked" id="btnDeco">
+          <span class="btn-icon">🎀</span>
+          <span class="btn-label">꾸미기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const screenImg = document.getElementById("screenImg");
+    const screenVideo = document.getElementById("screenVideo");
+    const fxLayer = document.getElementById("fxLayer");
+    const timerPill = document.getElementById("timerPill");
+    const subMent = document.getElementById("subMent");
+    const mainMent = document.getElementById("mainMent");
+    const gaugeDisplay = document.getElementById("gaugeDisplay");
+    const decoDrawer = document.getElementById("decoDrawer");
+
+    const btnHeart = document.getElementById("btnHeart");
+    const btnDurian = document.getElementById("btnDurian");
+    const btnWasp = document.getElementById("btnWasp");
+    const btnDeco = document.getElementById("btnDeco");
+
+    const state = {
+      heartDone: false,
+      durianDone: false,
+      eventTriggered: false,
+      inEmergency: false,
+      isBusy: false,
+      unlocked: false,
+      activeDeco: null
+    };
+
+    let fxInterval = null;
+    let emergencyTimer = null;
+    let emergencyCountdown = 5;
+    let fallbackTimer = null;
+
+    function updateGaugeUI() {
+      const count = (state.heartDone ? 1 : 0) + (state.durianDone ? 1 : 0);
+      gaugeDisplay.textContent = "💖".repeat(count) + "🤍".repeat(2 - count);
+
+      btnHeart.classList.toggle("done", state.heartDone);
+      btnDurian.classList.toggle("done", state.durianDone);
+
+      if (count >= 2) {
+        state.unlocked = true;
+        btnDeco.classList.remove("locked");
+      } else {
+        state.unlocked = false;
+        btnDeco.classList.add("locked");
+        decoDrawer.classList.remove("open");
+      }
+    }
+
+    function stopFX() {
+      if (fxInterval) {
+        clearInterval(fxInterval);
+        fxInterval = null;
+      }
+      fxLayer.innerHTML = "";
+    }
+
+    function startFX(type) {
+      stopFX();
+      const spawn = () => {
+        const el = document.createElement("span");
+        el.className = "falling-item";
+        if (type === "zzz") {
+          el.classList.add("zzz-text");
+          el.textContent = "Zzz";
+        } else if (type === "strawberry") {
+          el.textContent = "🍓";
+        } else if (type === "heart") {
+          el.textContent = "💖";
+        }
+        el.style.left = (12 + Math.random() * 76) + "%";
+        el.style.animationDuration = (2.1 + Math.random() * 1.1) + "s";
+        fxLayer.appendChild(el);
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3400);
+      };
+      spawn();
+      fxInterval = setInterval(spawn, 520);
+    }
+
+    function setMent(sub, main) {
+      subMent.textContent = sub;
+      mainMent.textContent = main;
+    }
+
+    function showImage(src, fxType = null) {
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      screenVideo.pause();
+      screenVideo.classList.remove("active");
+      screenImg.src = src;
+      screenImg.classList.add("active");
+
+      if (fxType) startFX(fxType);
+      else stopFX();
+    }
+
+    function playVideo(src, { loop = false, fxType = null, onComplete = null, maxDuration = 4500 } = {}) {
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+
+      screenImg.classList.remove("active");
+      screenVideo.classList.add("active");
+      screenVideo.loop = loop;
+      screenVideo.muted = true;
+      screenVideo.playsInline = true;
+      screenVideo.setAttribute("playsinline", "");
+      screenVideo.setAttribute("webkit-playsinline", "");
+
+      if (fxType) startFX(fxType);
+      else stopFX();
+
+      let finished = false;
+      const finishOnce = () => {
+        if (finished) return;
+        finished = true;
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+        if (onComplete) onComplete();
+      };
+
+      screenVideo.onended = () => {
+        if (!loop) finishOnce();
+      };
+
+      screenVideo.onerror = () => {
+        if (!loop) {
+          fallbackTimer = setTimeout(finishOnce, 2200);
+        }
+      };
+
+      screenVideo.src = src;
+      screenVideo.load();
+
+      const playPromise = screenVideo.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {});
+      }
+
+      if (!loop) {
+        fallbackTimer = setTimeout(finishOnce, maxDuration);
+      }
+    }
+
+    function resetToSleep(customSub = "", customMain = "누늘 못 떠") {
+      state.heartDone = false;
+      state.durianDone = false;
+      state.eventTriggered = false;
+      state.inEmergency = false;
+      state.isBusy = false;
+      state.unlocked = false;
+      state.activeDeco = null;
+
+      clearEmergency();
+      updateGaugeUI();
+      showImage("./videos/sleep.jpg", "zzz");
+      setMent(customSub, customMain);
+    }
+
+    function clearEmergency() {
+      if (emergencyTimer) {
+        clearInterval(emergencyTimer);
+        emergencyTimer = null;
+      }
+      state.inEmergency = false;
+      timerPill.classList.remove("show");
+      btnWasp.classList.remove("urgent");
+    }
+
+    function triggerEmergency() {
+      state.eventTriggered = true;
+      state.inEmergency = true;
+      state.isBusy = false;
+      emergencyCountdown = 5;
+
+      showImage("./videos/event.jpg", null);
+      setMent("", "돌발 방전 상태가 오면 5초안에 말벌 아저씨를 불러주세요");
+
+      timerPill.textContent = emergencyCountdown + "초";
+      timerPill.classList.add("show");
+      btnWasp.classList.add("urgent");
+
+      emergencyTimer = setInterval(() => {
+        emergencyCountdown -= 1;
+        if (emergencyCountdown > 0) {
+          timerPill.textContent = emergencyCountdown + "초";
+        } else {
+          clearEmergency();
+          state.isBusy = true;
+          showImage("./videos/fail.jpg", null);
+          setMent("", "방전되어 잠들어버렸다...");
+          setTimeout(() => {
+            resetToSleep("", "누늘 못 떠");
+          }, 2600);
+        }
+      }, 1000);
+    }
+
+    function handleActionComplete() {
+      updateGaugeUI();
+
+      if (!state.eventTriggered && (state.heartDone || state.durianDone)) {
+        triggerEmergency();
+        return;
+      }
+
+      state.isBusy = false;
+      if (state.unlocked) {
+        setMent("", "🎀 꾸미기 버튼을 눌러 꾸며주세요!");
+      } else {
+        setMent("", "에너지를 마저 채워볼까?");
+      }
+    }
+
+    // 💖 하트 버튼
+    btnHeart.addEventListener("click", () => {
+      if (state.inEmergency) {
+        setMent("", "돌발 방전 상태가 오면 5초안에 말벌 아저씨를 불러주세요");
+        return;
+      }
+      if (state.isBusy) return;
+      if (state.heartDone) {
+        setMent("", "굿모닝..! 함빈도 좋은 하루!");
+        return;
+      }
+
+      state.isBusy = true;
+      state.heartDone = true;
+      decoDrawer.classList.remove("open");
+      setMent("", "굿모닝..! 함빈도 좋은 하루!");
+
+      playVideo("./videos/goodmorning.mp4", {
+        loop: false,
+        onComplete: handleActionComplete
+      });
+    });
+
+    // 🍈 두리안 버튼
+    btnDurian.addEventListener("click", () => {
+      if (state.inEmergency) {
+        setMent("", "돌발 방전 상태가 오면 5초안에 말벌 아저씨를 불러주세요");
+        return;
+      }
+      if (state.isBusy) return;
+      if (state.durianDone) {
+        setMent("", "움냠냠 두리안 먹으니까 행복해져따.");
+        return;
+      }
+
+      state.isBusy = true;
+      state.durianDone = true;
+      decoDrawer.classList.remove("open");
+      setMent("", "움냠냠 두리안 먹으니까 행복해져따.");
+
+      playVideo("./videos/durian.mp4", {
+        loop: false,
+        onComplete: handleActionComplete
+      });
+    });
+
+    // 🐝 말벌 아저씨 버튼
+    btnWasp.addEventListener("click", () => {
+      if (!state.inEmergency) {
+        setMent("", "돌발 방전 상태가 오면 5초안에 말벌 아저씨를 불러주세요");
+        return;
+      }
+
+      clearEmergency();
+      state.isBusy = true;
+      setMent("", "말벌 아저씨로 재충전 성공!");
+
+      playVideo("./videos/success.mp4", {
+        loop: false,
+        onComplete: () => {
+          state.isBusy = false;
+          updateGaugeUI();
+          if (state.unlocked) {
+            setMent("", "🎀 꾸미기 버튼을 눌러 꾸며주세요!");
+          } else {
+            setMent("", "남은 버튼을 눌러 게이지를 채워주세요!");
+          }
+        }
+      });
+    });
+
+    // 🎀 꾸미기 버튼
+    btnDeco.addEventListener("click", () => {
+      if (state.inEmergency) {
+        setMent("", "돌발 방전 상태가 오면 5초안에 말벌 아저씨를 불러주세요");
+        return;
+      }
+      if (state.isBusy) return;
+      if (!state.unlocked) {
+        setMent("", "💖 하트와 🍈 두리안을 모두 눌러주세요!");
+        return;
+      }
+
+      decoDrawer.classList.toggle("open");
+      if (decoDrawer.classList.contains("open")) {
+        setMent("", "원하는 스타일을 골라보세요!");
+      }
+    });
+
+    // 꾸미기 아이템 선택
+    document.querySelectorAll(".deco-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        if (state.isBusy || state.inEmergency) return;
+
+        document.querySelectorAll(".deco-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+
+        const type = chip.dataset.deco;
+        state.activeDeco = type;
+
+        if (type === "strawberry") {
+          showImage("./videos/strawberry.jpg", "strawberry");
+          setMent("", "푸젠산 설향 딸기");
+        } else if (type === "redpanda") {
+          setMent("", "귀엽지만 조금 사나운 짱구리");
+          playVideo("./videos/redpanda.mp4", {
+            loop: true,
+            fxType: null
+          });
+        } else if (type === "rabbit") {
+          setMent("", "말랑 폭신 짱토끼");
+          playVideo("./videos/rabbit.mp4", {
+            loop: true,
+            fxType: "heart"
+          });
+        }
+      });
+    });
+
+    // 초기 시작 상태 세팅
+    updateGaugeUI();
+    showImage("./videos/sleep.jpg", "zzz");
+    setMent("", "누늘 못 떠");
+  </script>
+</body>
+</html>
