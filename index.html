@@ -265,6 +265,15 @@
             box-shadow: 0 1px 0 #e69bc0, 0 3px 6px rgba(215, 130, 170, 0.25);
         }
 
+        /* 말벌 아저씨 버튼 (파스텔 허니 옐로우/앰버) */
+        .btn-wasp {
+            background: linear-gradient(180deg, #fffdf2 0%, #ffeaa6 100%);
+            box-shadow: 0 6px 0 #e0b956, 0 10px 15px rgba(215, 180, 95, 0.32), inset 0 2px 4px #fff;
+        }
+        .btn-wasp:active:not(:disabled), .btn-wasp.pressed {
+            box-shadow: 0 1px 0 #e0b956, 0 3px 6px rgba(215, 180, 95, 0.25);
+        }
+
         /* 꾸미기 버튼 (파스텔 하늘/라벤더) */
         .btn-dressup {
             background: linear-gradient(180deg, #f4faff 0%, #d4ebff 100%);
@@ -274,14 +283,14 @@
             box-shadow: 0 1px 0 #95bfe6, 0 3px 6px rgba(130, 175, 215, 0.25);
         }
 
-        /* 돌발 이벤트 시 하트 버튼 긴급 펄스 */
-        @keyframes urgentHeartPulse {
-            0%, 100% { transform: scale(1); box-shadow: 0 6px 0 #e69bc0, 0 0 0 0 rgba(244, 63, 94, 0.78); }
-            50% { transform: scale(1.09); box-shadow: 0 6px 0 #e69bc0, 0 0 0 11px rgba(244, 63, 94, 0); }
+        /* 돌발 이벤트 시 말벌 아저씨 버튼 긴급 펄스 */
+        @keyframes urgentWaspPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 6px 0 #e0b956, 0 0 0 0 rgba(245, 158, 11, 0.85); }
+            50% { transform: scale(1.1); box-shadow: 0 6px 0 #e0b956, 0 0 0 11px rgba(245, 158, 11, 0); }
         }
-        .urgent-heart-btn {
-            animation: urgentHeartPulse 0.55s infinite;
-            border-color: #ffe4e6;
+        .urgent-wasp-btn {
+            animation: urgentWaspPulse 0.52s infinite;
+            border-color: #fef3c7;
         }
 
         /* 꾸미기 해금 시 반짝임 */
@@ -453,24 +462,22 @@
 
                 <!-- 실제 LCD 디스플레이 -->
                 <div class="lcd-display" id="lcdDisplay">
-                    <!-- 상단 4칸 게이지 & 카운터 HUD -->
+                    <!-- 상단 2칸 게이지 & 카운터 HUD -->
                     <div class="w-full px-2.5 py-1.5 bg-gradient-to-r from-sky-100/95 via-white/95 to-pink-100/95 border-b border-pink-100 flex items-center justify-between text-[11px] z-30">
-                        <!-- 4칸 게이지 표시 -->
-                        <div class="flex items-center gap-1" title="게이지 4칸을 채우면 꾸미기가 열려요!">
+                        <!-- 2칸 게이지 표시 -->
+                        <div class="flex items-center gap-1" title="하트 1번 + 두리안 1번으로 게이지 2칸을 채우면 꾸미기가 열려요!">
                             <span class="text-slate-500 text-[10px]">게이지</span>
                             <div id="gaugeHeartsContainer" class="flex items-center gap-0.5 text-sm leading-none">
                                 <span class="text-pink-200">♥</span>
                                 <span class="text-pink-200">♥</span>
-                                <span class="text-pink-200">♥</span>
-                                <span class="text-pink-200">♥</span>
                             </div>
-                            <span id="gaugeCountText" class="text-[10px] font-bold text-pink-500 ml-0.5">(0/4)</span>
+                            <span id="gaugeCountText" class="text-[10px] font-bold text-pink-500 ml-0.5">(0/2)</span>
                         </div>
 
-                        <!-- 두리안 / 하트 잔여 횟수 -->
+                        <!-- 하트 / 두리안 잔여 횟수 -->
                         <div class="flex items-center gap-1 text-[10px] text-slate-600">
-                            <span id="durianCountBadge" class="px-1.5 py-0.5 rounded-full bg-lime-100/90 text-lime-800">🍈 2</span>
-                            <span id="heartCountBadge" class="px-1.5 py-0.5 rounded-full bg-pink-100/90 text-pink-700">💖 2</span>
+                            <span id="heartCountBadge" class="px-1.5 py-0.5 rounded-full bg-pink-100/90 text-pink-700">💖 1</span>
+                            <span id="durianCountBadge" class="px-1.5 py-0.5 rounded-full bg-lime-100/90 text-lime-800">🍈 1</span>
                         </div>
                     </div>
 
@@ -493,7 +500,7 @@
                             <div class="flex items-center justify-between bg-rose-600/95 text-white px-2.5 py-1 rounded-xl shadow-md">
                                 <div class="flex items-center gap-1 text-xs font-bold">
                                     <span class="animate-bounce">🚨</span>
-                                    <span>방전 위험!!! 하트 터치!</span>
+                                    <span>방전 위험!!! 말벌 아저씨 터치!</span>
                                 </div>
                                 <span id="emergencyTimerText" class="text-sm font-bold text-amber-200">5.0초</span>
                             </div>
@@ -504,9 +511,9 @@
                             </div>
                         </div>
 
-                        <!-- 꾸미기 3종 선택 패널 (게이지 4/4 달성 후 꾸미기 클릭 시 표시) -->
+                        <!-- 꾸미기 3종 선택 패널 (게이지 2/2 달성 후 꾸미기 클릭 시 표시) -->
                         <div id="dressupSelectorOverlay" class="hidden absolute inset-0 z-30 bg-white/85 backdrop-blur-xs flex flex-col items-center justify-center p-3 text-center">
-                            <div class="text-xs font-bold text-sky-600 mb-0.5">✨ 게이지 4/4 완성! 꾸미기 오픈 ✨</div>
+                            <div class="text-xs font-bold text-sky-600 mb-0.5">✨ 게이지 2/2 완성! 꾸미기 오픈 ✨</div>
                             <div class="text-sm text-slate-700 mb-3">원하는 짱꾸를 선택해주세요!</div>
                             <div class="grid grid-cols-3 gap-2 w-full max-w-[265px]">
                                 <button type="button" data-outfit="strawberry" class="outfit-choice-btn p-2 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 flex flex-col items-center gap-1 shadow-xs cursor-pointer transition active:scale-95">
@@ -539,33 +546,40 @@
                 <!-- 베젤 하단 안내 -->
                 <div class="flex items-center justify-between px-3 pt-1.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-sky-300"></span>
-                    <span id="subHintText" class="text-[10px] text-pink-500 tracking-wide">두리안(2) + 하트(2)로 게이지 채우기!</span>
+                    <span id="subHintText" class="text-[10px] text-pink-500 tracking-wide">하트(1) + 두리안(1)로 게이지 채우기!</span>
                     <span class="w-1.5 h-1.5 rounded-full bg-pink-300"></span>
                 </div>
             </div>
 
-            <!-- 바깥 3개 버튼 영역 (두리안, 하트, 꾸미기) -->
-            <div class="w-full px-3 pt-1 pb-0.5">
-                <div class="grid grid-cols-3 gap-3 sm:gap-4 items-center justify-items-center">
-                    <!-- 1. 두리안 버튼 (최대 2회) -->
-                    <button type="button" id="btnDurian" class="tama-btn btn-durian w-[72px] h-[72px] sm:w-[78px] sm:h-[78px] p-1 group">
-                        <span class="text-2xl leading-none group-hover:scale-110 transition-transform">🍈</span>
-                        <span class="text-xs text-lime-900 font-bold mt-0.5">두리안</span>
-                        <span id="btnDurianSub" class="text-[10px] text-lime-700 leading-none">남음 2회</span>
+            <!-- 바깥 4개 버튼 영역 (하트, 두리안, 말벌 아저씨, 꾸미기) -->
+            <div class="w-full px-1.5 pt-1 pb-0.5">
+                <div class="grid grid-cols-4 gap-2 sm:gap-2.5 items-center justify-items-center">
+                    <!-- 1. 하트 버튼 (1회) -->
+                    <button type="button" id="btnHeart" class="tama-btn btn-heart w-16 h-16 sm:w-[70px] sm:h-[70px] p-1 group">
+                        <span class="text-xl sm:text-2xl leading-none group-hover:scale-110 transition-transform">💖</span>
+                        <span class="text-[11px] sm:text-xs text-pink-700 font-bold mt-0.5">하트</span>
+                        <span id="btnHeartSub" class="text-[9px] text-pink-600 leading-none">남음 1회</span>
                     </button>
 
-                    <!-- 2. 하트 버튼 (최대 2회 + 돌발 방전 방어) -->
-                    <button type="button" id="btnHeart" class="tama-btn btn-heart w-[72px] h-[72px] sm:w-[78px] sm:h-[78px] p-1 group">
-                        <span class="text-2xl leading-none group-hover:scale-110 transition-transform">💖</span>
-                        <span class="text-xs text-pink-700 font-bold mt-0.5">하트</span>
-                        <span id="btnHeartSub" class="text-[10px] text-pink-600 leading-none">남음 2회</span>
+                    <!-- 2. 두리안 버튼 (1회) -->
+                    <button type="button" id="btnDurian" class="tama-btn btn-durian w-16 h-16 sm:w-[70px] sm:h-[70px] p-1 group">
+                        <span class="text-xl sm:text-2xl leading-none group-hover:scale-110 transition-transform">🍈</span>
+                        <span class="text-[11px] sm:text-xs text-lime-900 font-bold mt-0.5">두리안</span>
+                        <span id="btnDurianSub" class="text-[9px] text-lime-700 leading-none">남음 1회</span>
                     </button>
 
-                    <!-- 3. 꾸미기 버튼 (게이지 4/4 달성 시 해금) -->
-                    <button type="button" id="btnDressup" disabled class="tama-btn btn-dressup w-[72px] h-[72px] sm:w-[78px] sm:h-[78px] p-1 group">
-                        <span id="btnDressupIcon" class="text-2xl leading-none">🔒</span>
-                        <span class="text-xs text-sky-900 font-bold mt-0.5">꾸미기</span>
-                        <span id="btnDressupSub" class="text-[10px] text-sky-700 leading-none">4칸 필요</span>
+                    <!-- 3. 말벌 아저씨 버튼 (돌발 방전 위험 전용) -->
+                    <button type="button" id="btnWasp" class="tama-btn btn-wasp w-16 h-16 sm:w-[70px] sm:h-[70px] p-1 group">
+                        <span class="text-xl sm:text-2xl leading-none group-hover:scale-110 transition-transform">🐝</span>
+                        <span class="text-[10px] sm:text-[11px] text-amber-900 font-bold mt-0.5 tracking-tighter">말벌 아저씨</span>
+                        <span id="btnWaspSub" class="text-[9px] text-amber-700 leading-none">대기 중</span>
+                    </button>
+
+                    <!-- 4. 꾸미기 버튼 (게이지 2/2 달성 시 해금) -->
+                    <button type="button" id="btnDressup" disabled class="tama-btn btn-dressup w-16 h-16 sm:w-[70px] sm:h-[70px] p-1 group">
+                        <span id="btnDressupIcon" class="text-xl sm:text-2xl leading-none">🔒</span>
+                        <span class="text-[11px] sm:text-xs text-sky-900 font-bold mt-0.5">꾸미기</span>
+                        <span id="btnDressupSub" class="text-[9px] text-sky-700 leading-none">2칸 필요</span>
                     </button>
                 </div>
             </div>
@@ -574,7 +588,7 @@
 
     <!-- 하단 안내 문구 -->
     <p class="mt-4 text-xs text-slate-500 text-center z-10 max-w-sm leading-relaxed">
-        기본 <span class="text-sky-600 font-bold">잠(sleep.jpg)</span>에서 <span class="text-lime-700 font-bold">두리안</span>과 <span class="text-pink-500 font-bold">하트</span>를 눌러 게이지 4칸을 채우면 <span class="text-sky-600 font-bold">꾸미기</span>가 열려요!
+        기본 <span class="text-sky-600 font-bold">잠(sleep.jpg)</span>에서 <span class="text-pink-500 font-bold">하트</span>와 <span class="text-lime-700 font-bold">두리안</span>을 눌러 게이지 2칸을 채우면 <span class="text-sky-600 font-bold">꾸미기</span>가 열려요!
     </p>
 
     <!-- 미디어 경로 확인 및 로컬 파일 미리보기/테스트 모달 -->
@@ -611,15 +625,15 @@
     <script>
         /**
          * binneulgochi (빈늘고치) 스토리 웹앱
-         * - 기본 상태: ./videos/sleep.jpg + Zzz 내려오는 모션 + "누늘 못 떠"
-         * - 두리안 버튼(2회): ./videos/durian.mp4 + "움냠냠 두리안 먹으니까 행복해져따."
-         * - 하트 버튼(2회): ./videos/goodmorning.mp4 + "굿모닝..! 함빈도 좋은 하루!"
+         * - 기본 상태: ./videos/sleep.jpg + Zzz 내려오는 모션 + "누늘 못 떠" (게이지 0/2)
+         * - 하트 버튼(1회): ./videos/goodmorning.mp4 + "굿모닝..! 함빈도 좋은 하루!"
+         * - 두리안 버튼(1회): ./videos/durian.mp4 + "움냠냠 두리안 먹으니까 행복해져따."
          * - 돌발 이벤트: ./videos/event.jpg + "방전 위험!!!" (5초 카운트다운)
-         *   -> 5초 내 하트 클릭 성공: ./videos/success.mp4 + "말벌 아저씨로 재충전 성공!"
+         *   -> 5초 내 [🐝 말벌 아저씨] 클릭 성공: ./videos/success.mp4 + "말벌 아저씨로 재충전 성공!"
          *   -> 5초 초과 실패: ./videos/fail.jpg -> 게이지 0 초기화 후 기본 잠 상태로 복귀
-         * - 꾸미기 (게이지 4/4 달성 시 해금):
+         * - 꾸미기 (게이지 2/2 달성 시 해금):
          *   -> 딸기: ./videos/strawberry.jpg + 도트 딸기 내려오는 효과 + "상큼달콤 딸기 짱꾸 완성!"
-         *   -> 랫서: ./videos/repanda.mp4 + "귀엽지만 조금 사나운 짱구리"
+         *   -> 랫서: ./videos/redpanda.mp4 + "귀엽지만 조금 사나운 짱구리"
          *   -> 토끼: ./videos/rabbit.mp4 + 도트 하트 내려오는 효과 + "깡총깡총 사랑스러운 토끼 짱꾸!"
          */
 
@@ -634,19 +648,19 @@
                 emoji: '💤',
                 desc: 'sleep.jpg (Zzz 내려오는 모션)'
             },
-            durian: {
-                url: './videos/durian.mp4',
-                type: 'video',
-                label: '2. 두리안 먹기',
-                emoji: '🍈',
-                desc: 'durian.mp4 (움냠냠 두리안 먹으니까 행복해져따.)'
-            },
             goodmorning: {
                 url: './videos/goodmorning.mp4',
                 type: 'video',
-                label: '3. 하트 (깨우기)',
+                label: '2. 하트 (깨우기)',
                 emoji: '💖',
                 desc: 'goodmorning.mp4 (굿모닝..! 함빈도 좋은 하루!)'
+            },
+            durian: {
+                url: './videos/durian.mp4',
+                type: 'video',
+                label: '3. 두리안 먹기',
+                emoji: '🍈',
+                desc: 'durian.mp4 (움냠냠 두리안 먹으니까 행복해져따.)'
             },
             event: {
                 url: './videos/event.jpg',
@@ -658,7 +672,7 @@
             success: {
                 url: './videos/success.mp4',
                 type: 'video',
-                label: '5. 돌발 성공',
+                label: '5. 말벌 아저씨 성공',
                 emoji: '🐝',
                 desc: 'success.mp4 (말벌 아저씨로 재충전 성공!)'
             },
@@ -677,11 +691,11 @@
                 desc: 'strawberry.jpg + 도트 딸기 내려오는 효과'
             },
             repanda: {
-                url: './videos/repanda.mp4',
+                url: './videos/redpanda.mp4',
                 type: 'video',
                 label: '8. 꾸미기 - 랫서',
                 emoji: '🦊',
-                desc: 'repanda.mp4 (귀엽지만 조금 사나운 짱구리)'
+                desc: 'redpanda.mp4 (귀엽지만 조금 사나운 짱구리)'
             },
             rabbit: {
                 url: './videos/rabbit.mp4',
@@ -738,7 +752,7 @@
             dressup_select: {
                 badge: '🎀 꾸미기 선택',
                 dotClass: 'bg-sky-500',
-                caption: '게이지 4칸 완성! 딸기·랫서·토끼 중 골라주세요!',
+                caption: '게이지 2칸 완성! 딸기·랫서·토끼 중 골라주세요!',
                 bgTop: '#eef8ff',
                 bgBottom: '#ffeaf5'
             },
@@ -770,8 +784,8 @@
         // ==========================================
         const state = {
             currentScene: 'sleep',
-            durianUsed: 0,             // 최대 2
-            heartUsed: 0,              // 최대 2
+            heartUsed: 0,              // 최대 1
+            durianUsed: 0,             // 최대 1
             isEmergency: false,
             emergencyTriggeredCount: 0,
             emergencyTimerId: null,
@@ -810,9 +824,12 @@
 
         const btnDurian = document.getElementById('btnDurian');
         const btnHeart = document.getElementById('btnHeart');
+        const btnDurian = document.getElementById('btnDurian');
+        const btnWasp = document.getElementById('btnWasp');
         const btnDressup = document.getElementById('btnDressup');
-        const btnDurianSub = document.getElementById('btnDurianSub');
         const btnHeartSub = document.getElementById('btnHeartSub');
+        const btnDurianSub = document.getElementById('btnDurianSub');
+        const btnWaspSub = document.getElementById('btnWaspSub');
         const btnDressupIcon = document.getElementById('btnDressupIcon');
         const btnDressupSub = document.getElementById('btnDressupSub');
 
@@ -906,59 +923,60 @@
         // 4. 게이지 & 버튼 UI 업데이트
         // ==========================================
         function getTotalGauge() {
-            return state.durianUsed + state.heartUsed; // 0 ~ 4
+            return state.heartUsed + state.durianUsed; // 0 ~ 2
         }
 
         function updateStatusUI() {
             const total = getTotalGauge();
-            const remainDurian = Math.max(0, 2 - state.durianUsed);
-            const remainHeart = Math.max(0, 2 - state.heartUsed);
+            const remainHeart = Math.max(0, 1 - state.heartUsed);
+            const remainDurian = Math.max(0, 1 - state.durianUsed);
 
-            // 상단 4칸 하트 게이지
+            // 상단 2칸 하트 게이지
             let heartsHtml = '';
-            for (let i = 1; i <= 4; i++) {
+            for (let i = 1; i <= 2; i++) {
                 heartsHtml += i <= total
                     ? '<span class="text-pink-500 drop-shadow-2xs">♥</span>'
                     : '<span class="text-pink-200">♥</span>';
             }
             gaugeHeartsContainer.innerHTML = heartsHtml;
-            gaugeCountText.textContent = `(${total}/4)`;
+            gaugeCountText.textContent = `(${total}/2)`;
 
             // 잔여 횟수 배지 & 버튼 하단 텍스트
-            durianCountBadge.textContent = `🍈 ${remainDurian}`;
             heartCountBadge.textContent = `💖 ${remainHeart}`;
-            btnDurianSub.textContent = `남음 ${remainDurian}회`;
+            durianCountBadge.textContent = `🍈 ${remainDurian}`;
             btnHeartSub.textContent = `남음 ${remainHeart}회`;
+            btnDurianSub.textContent = `남음 ${remainDurian}회`;
 
-            // 돌발 이벤트 중 버튼 상태
+            // 돌발 이벤트 중 버튼 상태: 오직 [🐝 말벌 아저씨] 버튼만 강조
             if (state.isEmergency) {
-                btnDurian.disabled = true;
                 btnDressup.disabled = true;
-                btnHeart.disabled = false;
-                btnHeart.classList.add('urgent-heart-btn');
-                subHintText.textContent = '🚨 5초 안에 [하트] 버튼을 눌러 재충전하세요!';
+                btnWasp.disabled = false;
+                btnWasp.classList.add('urgent-wasp-btn');
+                btnWaspSub.textContent = '지금 클릭!!';
+                subHintText.textContent = '🚨 5초 안에 [🐝 말벌 아저씨] 버튼을 눌러 재충전하세요!';
                 return;
             } else {
-                btnHeart.classList.remove('urgent-heart-btn');
+                btnWasp.classList.remove('urgent-wasp-btn');
+                btnWaspSub.textContent = '대기 중';
             }
 
-            // 두리안 / 하트 잔여 횟수에 따른 활성/비활성
-            btnDurian.disabled = remainDurian <= 0;
+            // 하트 / 두리안 잔여 횟수에 따른 활성/비활성
             btnHeart.disabled = remainHeart <= 0;
+            btnDurian.disabled = remainDurian <= 0;
 
-            // 게이지 4칸 달성 시 꾸미기 해금
-            if (total >= 4) {
+            // 게이지 2칸 달성 시 꾸미기 해금
+            if (total >= 2) {
                 btnDressup.disabled = false;
                 btnDressupIcon.textContent = '🎀';
                 btnDressupSub.textContent = '해금 완료!';
                 btnDressup.classList.add('dressup-unlocked-pulse');
-                subHintText.textContent = '✨ 게이지 4/4 완성! [꾸미기] 버튼을 눌러보세요!';
+                subHintText.textContent = '✨ 게이지 2/2 완성! [꾸미기] 버튼을 눌러보세요!';
             } else {
                 btnDressup.disabled = true;
                 btnDressupIcon.textContent = '🔒';
-                btnDressupSub.textContent = `${4 - total}칸 필요`;
+                btnDressupSub.textContent = `${2 - total}칸 필요`;
                 btnDressup.classList.remove('dressup-unlocked-pulse');
-                subHintText.textContent = `남은 횟수: 두리안 ${remainDurian}번 · 하트 ${remainHeart}번`;
+                subHintText.textContent = `남은 횟수: 하트 ${remainHeart}번 · 두리안 ${remainDurian}번`;
             }
         }
 
@@ -1204,15 +1222,15 @@
 
             // fail.jpg 표시 후 게이지 0 리셋 및 기본 잠 상태 복귀
             setScene('fail', () => {
-                state.durianUsed = 0;
                 state.heartUsed = 0;
+                state.durianUsed = 0;
                 updateStatusUI();
                 setScene('sleep');
             });
         }
 
         // ==========================================
-        // 8. 바깥 3개 버튼 액션 처리 (두리안, 하트, 꾸미기)
+        // 8. 바깥 4개 버튼 액션 처리 (하트, 두리안, 말벌 아저씨, 꾸미기)
         // ==========================================
         function pulseButton(btnEl) {
             btnEl.classList.add('pressed');
@@ -1223,18 +1241,14 @@
             if (state.isEmergency) return;
             const total = getTotalGauge();
 
-            // 게이지 1~3칸 사이일 때 돌발 이벤트 발생 (게이지 2 또는 3일 때 자연스럽게 한 번 발생)
-            const shouldTriggerEvent =
-                (total === 2 && state.emergencyTriggeredCount === 0 && Math.random() < 0.65) ||
-                (total === 3 && state.emergencyTriggeredCount === 0);
-
-            if (shouldTriggerEvent) {
+            // 첫 번째 행동 완료 직후(게이지 1/2 시점) 돌발 이벤트 1회 발생
+            if (total === 1 && state.emergencyTriggeredCount === 0) {
                 triggerEmergency();
                 return;
             }
 
-            // 게이지 4칸 달성 시 꾸미기 자동 오픈, 아니면 다시 잠 상태로 복귀
-            if (total >= 4) {
+            // 게이지 2칸 달성 시 꾸미기 자동 오픈, 아니면 잠 상태로 복귀
+            if (total >= 2) {
                 playSoundEffect('unlock');
                 setScene('dressup_select');
             } else {
@@ -1242,30 +1256,17 @@
             }
         }
 
-        // 1) 두리안 버튼 클릭 -> durian.mp4 ("움냠냠 두리안 먹으니까 행복해져따.")
-        btnDurian.addEventListener('click', () => {
-            if (state.isEmergency || state.durianUsed >= 2) return;
-            pulseButton(btnDurian);
-
-            state.durianUsed += 1;
-            updateStatusUI();
-            playSoundEffect('durian');
-
-            setScene('durian', () => {
-                proceedAfterAction();
-            });
-        });
-
-        // 2) 하트 버튼 클릭 -> 돌발 중이면 성공 처리 / 평상시엔 goodmorning.mp4 ("굿모닝..! 함빈도 좋은 하루!")
+        // 1) 하트 버튼 클릭 -> goodmorning.mp4 ("굿모닝..! 함빈도 좋은 하루!")
         btnHeart.addEventListener('click', () => {
             pulseButton(btnHeart);
 
             if (state.isEmergency) {
-                handleEmergencySuccess();
+                subHintText.textContent = '🐝 돌발 방전 중엔 [말벌 아저씨] 버튼을 눌러야 해요!';
+                playBeep(330, 0.08, 'square', 0, 0.06);
                 return;
             }
 
-            if (state.heartUsed >= 2) return;
+            if (state.heartUsed >= 1) return;
 
             state.heartUsed += 1;
             updateStatusUI();
@@ -1276,9 +1277,51 @@
             });
         });
 
-        // 3) 꾸미기 버튼 클릭 (게이지 4/4 달성 시 활성화)
+        // 2) 두리안 버튼 클릭 -> durian.mp4 ("움냠냠 두리안 먹으니까 행복해져따.")
+        btnDurian.addEventListener('click', () => {
+            pulseButton(btnDurian);
+
+            if (state.isEmergency) {
+                subHintText.textContent = '🐝 돌발 방전 중엔 [말벌 아저씨] 버튼을 눌러야 해요!';
+                playBeep(330, 0.08, 'square', 0, 0.06);
+                return;
+            }
+
+            if (state.durianUsed >= 1) return;
+
+            state.durianUsed += 1;
+            updateStatusUI();
+            playSoundEffect('durian');
+
+            setScene('durian', () => {
+                proceedAfterAction();
+            });
+        });
+
+        // 3) 말벌 아저씨 버튼 클릭 -> 돌발 이벤트 중 5초 내 누르면 재충전 성공!
+        btnWasp.addEventListener('click', () => {
+            pulseButton(btnWasp);
+
+            if (state.isEmergency) {
+                handleEmergencySuccess();
+                return;
+            }
+
+            // 평상시 클릭 시 귀여운 대기 안내
+            playBeep(660, 0.07, 'triangle', 0, 0.08);
+            playBeep(880, 0.09, 'triangle', 0.07, 0.08);
+            const prevHint = subHintText.textContent;
+            subHintText.textContent = '🐝 방전 위험 돌발이 뜨면 말벌 아저씨를 눌러주세요!';
+            setTimeout(() => {
+                if (!state.isEmergency && subHintText.textContent.startsWith('🐝 방전 위험')) {
+                    subHintText.textContent = prevHint;
+                }
+            }, 2200);
+        });
+
+        // 4) 꾸미기 버튼 클릭 (게이지 2/2 달성 시 활성화)
         btnDressup.addEventListener('click', () => {
-            if (state.isEmergency || getTotalGauge() < 4) return;
+            if (state.isEmergency || getTotalGauge() < 2) return;
             pulseButton(btnDressup);
             clearTimeout(state.sceneTimeoutId);
 
@@ -1309,8 +1352,8 @@
                 emergencyOverlay.classList.add('hidden');
             }
             clearTimeout(state.sceneTimeoutId);
-            state.durianUsed = 0;
             state.heartUsed = 0;
+            state.durianUsed = 0;
             state.emergencyTriggeredCount = 0;
             updateStatusUI();
             setScene('sleep');
