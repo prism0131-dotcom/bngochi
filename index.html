@@ -498,6 +498,7 @@
     const state = {
       heartDone: false,
       durianDone: false,
+      firstAction: null,
       eventTriggered: false,
       inEmergency: false,
       isBusy: false,
@@ -509,6 +510,16 @@
     let emergencyTimer = null;
     let emergencyCountdown = 5;
     let fallbackTimer = null;
+
+    function getRemainingPrompt() {
+      if (state.heartDone && !state.durianDone) {
+        return "두리안을 먹여주세요.";
+      }
+      if (state.durianDone && !state.heartDone) {
+        return "하트를 눌러 짱이를 안아주세요";
+      }
+      return "🎀 꾸미기 버튼을 눌러 꾸며주세요!";
+    }
 
     function updateGaugeUI() {
       const count = (state.heartDone ? 1 : 0) + (state.durianDone ? 1 : 0);
@@ -632,6 +643,7 @@
     function resetToSleep(customSub = "", customMain = "누늘 못 떠") {
       state.heartDone = false;
       state.durianDone = false;
+      state.firstAction = null;
       state.eventTriggered = false;
       state.inEmergency = false;
       state.isBusy = false;
@@ -695,7 +707,7 @@
       if (state.unlocked) {
         setMent("", "🎀 꾸미기 버튼을 눌러 꾸며주세요!");
       } else {
-        setMent("", "에너지를 마저 채워볼까?");
+        setMent("", getRemainingPrompt());
       }
     }
 
@@ -713,6 +725,7 @@
 
       state.isBusy = true;
       state.heartDone = true;
+      if (!state.firstAction) state.firstAction = "heart";
       decoDrawer.classList.remove("open");
       setMent("", "굿모닝..! 함빈도 좋은 하루!");
 
@@ -736,6 +749,7 @@
 
       state.isBusy = true;
       state.durianDone = true;
+      if (!state.firstAction) state.firstAction = "durian";
       decoDrawer.classList.remove("open");
       setMent("", "움냠냠 두리안 먹으니까 행복해져따.");
 
@@ -764,7 +778,7 @@
           if (state.unlocked) {
             setMent("", "🎀 꾸미기 버튼을 눌러 꾸며주세요!");
           } else {
-            setMent("", "남은 버튼을 눌러 게이지를 채워주세요!");
+            setMent("", getRemainingPrompt());
           }
         }
       });
