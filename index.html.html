@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>binneulgochi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Jua', 'Gowun Dodum', sans-serif;
+            background: radial-gradient(circle at 20% 18%, #e4f6ff 0%, #ffeef7 52%, #f1e8ff 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 1rem;
+        }
+
+        /* 주변 돌고래 & 물방울 둥실 애니메이션 */
+        @keyframes dolphinSwim {
+            0%, 100% { transform: translateY(0px) rotate(-4deg) scale(1); }
+            50% { transform: translateY(-13px) rotate(5deg) scale(1.04); }
+        }
+
+        @keyframes dolphinSwimReverse {
+            0%, 100% { transform: translateY(0px) rotate(4deg) scaleX(-1); }
+            50% { transform: translateY(-11px) rotate(-5deg) scaleX(-1) scale(1.04); }
+        }
+
+        @keyframes bubbleRise {
+            0%, 100% { transform: translateY(0px) scale(0.95); opacity: 0.65; }
+            50% { transform: translateY(-10px) scale(1.1); opacity: 0.95; }
+        }
+
+        .dolphin-float-left {
+            animation: dolphinSwim 4.4s ease-in-out infinite;
+        }
+
+        .dolphin-float-right {
+            animation: dolphinSwimReverse 4.8s ease-in-out infinite;
+        }
+
+        .bubble-float {
+            animation: bubbleRise 3.2s ease-in-out infinite;
+        }
+
+        /* 다마고치 에그 쉘 본체 (연하늘 -> 파스텔 핑크 그라데이션) */
+        .tamagotchi-shell {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1 / 1.3;
+            background: linear-gradient(155deg, #b3e5ff 0%, #d8e4ff 42%, #ffd2e8 76%, #ffc2df 100%);
+            border-radius: 50% 50% 47% 47% / 56% 56% 44% 44%;
+            box-shadow:
+                0 25px 50px -12px rgba(215, 135, 178, 0.46),
+                0 10px 22px -8px rgba(130, 195, 238, 0.46),
+                inset 0 10px 22px rgba(255, 255, 255, 0.94),
+                inset 0 -14px 26px rgba(232, 138, 184, 0.52),
+                inset 10px 0 18px rgba(158, 216, 255, 0.45),
+                inset -10px 0 18px rgba(255, 172, 210, 0.45);
+            border: 5px solid rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.3rem 1.4rem 1.6rem;
+            z-index: 10;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 돌발 이벤트 시 본체 흔들림 */
+        @keyframes shellShake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-5px) rotate(-1.3deg); }
+            40% { transform: translateX(5px) rotate(1.3deg); }
+            60% { transform: translateX(-4px) rotate(-0.8deg); }
+            80% { transform: translateX(4px) rotate(0.8deg); }
+        }
+        .tamagotchi-shell.emergency-shake {
+            animation: shellShake 0.42s ease-in-out infinite;
+        }
+
+        .shell-gloss {
+            position: absolute;
+            top: 4.5%;
+            left: 17%;
+            width: 28%;
+            height: 9%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 100%);
+            border-radius: 50%;
+            transform: rotate(-22deg);
+            pointer-events: none;
+        }
+
+        .keychain-loop {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 44px;
+            height: 34px;
+            border-radius: 50%;
+            border: 6px solid #fff;
+            background: linear-gradient(135deg, #bfe8ff, #ffd0e6);
+            box-shadow: 0 4px 10px rgba(190, 140, 175, 0.35), inset 0 2px 4px rgba(0,0,0,0.08);
+            z-index: 5;
+        }
+
+        .keychain-ring {
+            position: absolute;
+            top: -54px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 4px solid #e2e8f0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.12), inset 0 1px 2px #fff;
+            z-index: 4;
+        }
+
+        /* 스크린 베젤 */
+        .screen-bezel {
+            width: 89%;
+            background: linear-gradient(145deg, #ffffff 0%, #fff4fa 100%);
+            border-radius: 28px;
+            padding: 9px 10px 10px;
+            box-shadow:
+                0 8px 18px rgba(185, 130, 165, 0.24),
+                inset 0 2px 5px rgba(255, 255, 255, 1),
+                inset 0 -3px 6px rgba(235, 190, 215, 0.45);
+            border: 3px solid rgba(255, 255, 255, 0.96);
+            position: relative;
+        }
+
+        /* LCD 디스플레이 */
+        .lcd-display {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3.45;
+            background: #fdf8fc;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow:
+                inset 0 4px 12px rgba(120, 135, 165, 0.24),
+                inset 0 0 0 2px rgba(215, 225, 245, 0.78);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 레트로 스캔라인 오버레이 */
+        .lcd-scanlines {
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255, 255, 255, 0.05) 0px,
+                rgba(255, 255, 255, 0.05) 1px,
+                rgba(150, 175, 210, 0.04) 2px,
+                rgba(150, 175, 210, 0.04) 3px
+            );
+            pointer-events: none;
+            z-index: 26;
+        }
+
+        /* 위에서 아래로 내려오는 Zzz & 도트(딸기/하트) 낙하 애니메이션 */
+        @keyframes fallDownMotion {
+            0% {
+                transform: translateY(-28px) scale(0.85) rotate(-8deg);
+                opacity: 0;
+            }
+            18% {
+                opacity: 1;
+            }
+            82% {
+                opacity: 0.95;
+            }
+            100% {
+                transform: translateY(185px) scale(1.05) rotate(10deg);
+                opacity: 0;
+            }
+        }
+
+        .falling-particle {
+            position: absolute;
+            top: 0;
+            animation: fallDownMotion linear infinite;
+            pointer-events: none;
+            image-rendering: pixelated;
+        }
+
+        @keyframes pulseEmergencyBorder {
+            0%, 100% { box-shadow: inset 0 0 0 4px rgba(244, 63, 94, 0.92); }
+            50% { box-shadow: inset 0 0 0 8px rgba(251, 191, 36, 0.95); }
+        }
+        .emergency-frame {
+            animation: pulseEmergencyBorder 0.45s infinite;
+        }
+
+        /* 바깥 3개 물리 버튼 (두리안, 하트, 꾸미기) */
+        .tama-btn {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            background: linear-gradient(180deg, #ffffff 0%, #f5f7ff 65%, #e6ecfa 100%);
+            border: 3px solid #ffffff;
+            box-shadow:
+                0 6px 0 #c6d2eb,
+                0 10px 16px rgba(165, 130, 165, 0.32),
+                inset 0 2px 4px rgba(255, 255, 255, 0.95);
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .tama-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.03);
+        }
+
+        .tama-btn:active:not(:disabled), .tama-btn.pressed {
+            transform: translateY(5px);
+            box-shadow:
+                0 1px 0 #c6d2eb,
+                0 3px 6px rgba(165, 130, 165, 0.25),
+                inset 0 2px 5px rgba(180, 195, 225, 0.45);
+        }
+
+        .tama-btn:disabled {
+            opacity: 0.56;
+            cursor: not-allowed;
+            filter: grayscale(0.35);
+        }
+
+        /* 두리안 버튼 (연두/파스텔 민트-라임 톤) */
+        .btn-durian {
+            background: linear-gradient(180deg, #f8fff4 0%, #dcf8c6 100%);
+            box-shadow: 0 6px 0 #a3d67c, 0 10px 15px rgba(140, 195, 110, 0.32), inset 0 2px 4px #fff;
+        }
+        .btn-durian:active:not(:disabled), .btn-durian.pressed {
+            box-shadow: 0 1px 0 #a3d67c, 0 3px 6px rgba(140, 195, 110, 0.25);
+        }
+
+        /* 하트 버튼 (파스텔 핑크) */
+        .btn-heart {
+            background: linear-gradient(180deg, #fff5f9 0%, #ffd4e8 100%);
+            box-shadow: 0 6px 0 #e69bc0, 0 10px 15px rgba(215, 130, 170, 0.32), inset 0 2px 4px #fff;
+        }
+        .btn-heart:active:not(:disabled), .btn-heart.pressed {
+            box-shadow: 0 1px 0 #e69bc0, 0 3px 6px rgba(215, 130, 170, 0.25);
+        }
+
+        /* 말벌 아저씨 버튼 (파스텔 허니 옐로우/앰버) */
+        .btn-wasp {
+            background: linear-gradient(180deg, #fffdf2 0%, #ffeaa6 100%);
+            box-shadow: 0 6px 0 #e0b956, 0 10px 15px rgba(215, 180, 95, 0.32), inset 0 2px 4px #fff;
+        }
+        .btn-wasp:active:not(:disabled), .btn-wasp.pressed {
+            box-shadow: 0 1px 0 #e0b956, 0 3px 6px rgba(215, 180, 95, 0.25);
+        }
+
+        /* 꾸미기 버튼 (파스텔 하늘/라벤더) */
+        .btn-dressup {
+            background: linear-gradient(180deg, #f4faff 0%, #d4ebff 100%);
+            box-shadow: 0 6px 0 #95bfe6, 0 10px 15px rgba(130, 175, 215, 0.32), inset 0 2px 4px #fff;
+        }
+        .btn-dressup:active:not(:disabled), .btn-dressup.pressed {
+            box-shadow: 0 1px 0 #95bfe6, 0 3px 6px rgba(130, 175, 215, 0.25);
+        }
+
+        /* 돌발 이벤트 시 말벌 아저씨 버튼 긴급 펄스 */
+        @keyframes urgentWaspPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 6px 0 #e0b956, 0 0 0 0 rgba(245, 158, 11, 0.85); }
+            50% { transform: scale(1.1); box-shadow: 0 6px 0 #e0b956, 0 0 0 11px rgba(245, 158, 11, 0); }
+        }
+        .urgent-wasp-btn {
+            animation: urgentWaspPulse 0.52s infinite;
+            border-color: #fef3c7;
+        }
+
+        /* 꾸미기 해금 시 반짝임 */
+        @keyframes unlockGlow {
+            0%, 100% { transform: scale(1); box-shadow: 0 6px 0 #95bfe6, 0 0 12px rgba(125, 211, 252, 0.85); }
+            50% { transform: scale(1.06); box-shadow: 0 6px 0 #95bfe6, 0 0 22px rgba(244, 114, 182, 0.95); }
+        }
+        .dressup-unlocked-pulse {
+            animation: unlockGlow 1.1s infinite;
+        }
+
+        .mini-pill-btn {
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(4px);
+            border: 2px solid #ffffff;
+            box-shadow: 0 3px 0 rgba(185, 165, 198, 0.45);
+            transition: all 0.12s ease;
+        }
+        .mini-pill-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(185, 165, 198, 0.45);
+        }
+
+        /* 화면 확대 모드 */
+        .screen-zoomed .screen-bezel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 92vw;
+            max-width: 540px;
+            z-index: 50;
+            box-shadow: 0 25px 60px rgba(80, 60, 90, 0.45);
+        }
+
+        .zoom-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(245, 232, 245, 0.78);
+            backdrop-filter: blur(6px);
+            z-index: 40;
+        }
+        .screen-zoomed .zoom-backdrop {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 상단 컨트롤 바 -->
+    <div class="w-full max-w-[400px] flex flex-wrap items-center justify-between gap-1.5 mb-6 px-1 z-20">
+        <div class="flex items-center gap-1.5">
+            <button id="soundToggleBtn" type="button" class="mini-pill-btn px-3 py-1.5 rounded-full text-xs text-slate-600 flex items-center gap-1 cursor-pointer" title="소리 켜기/끄기">
+                <span id="soundIcon">🔊</span>
+                <span id="soundLabel">소리</span>
+            </button>
+            <button id="testEmergencyBtn" type="button" class="mini-pill-btn px-3 py-1.5 rounded-full text-xs text-rose-500 flex items-center gap-1 cursor-pointer" title="돌발 이벤트 바로 테스트">
+                <span>🚨</span>
+                <span>돌발 테스트</span>
+            </button>
+            <button id="resetGameBtn" type="button" class="mini-pill-btn px-2.5 py-1.5 rounded-full text-xs text-slate-500 flex items-center gap-1 cursor-pointer" title="처음 잠 상태로 리셋">
+                <span>↺ 리셋</span>
+            </button>
+        </div>
+
+        <button id="openMediaModalBtn" type="button" class="mini-pill-btn px-3 py-1.5 rounded-full text-xs text-sky-600 flex items-center gap-1 font-bold cursor-pointer">
+            <span>🎬</span>
+            <span>미디어 설정</span>
+        </button>
+    </div>
+
+    <div id="zoomBackdrop" class="zoom-backdrop"></div>
+
+    <!-- 다마고치 본체 + 주변 돌고래 장식 래퍼 -->
+    <div class="relative w-full max-w-[460px] flex items-center justify-center">
+
+        <!-- 왼쪽 위 돌고래 아이콘 -->
+        <div class="dolphin-float-left pointer-events-none absolute -left-2 sm:left-0 top-6 z-20 flex flex-col items-center">
+            <svg width="56" height="46" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md">
+                <path d="M54 31C50 21 41 14 29 14C25 14 22 15 19 16L14 10L15 18C10 21 7 26 6 30C4 31 2 32 2 34C2 36 6 36 10 35C15 37 22 37 29 35C35 33 41 34 46 38L44 44L52 40L58 43L55 36C56 34 55 32 54 31Z" fill="url(#dolphinGrad1)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="13" cy="27" r="2" fill="#334155"/>
+                <circle cx="12.4" cy="26.4" r="0.7" fill="#ffffff"/>
+                <ellipse cx="16" cy="30" rx="2.5" ry="1.4" fill="#ff9ec7" opacity="0.85"/>
+                <defs>
+                    <linearGradient id="dolphinGrad1" x1="2" y1="10" x2="58" y2="44" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#7dd3fc"/>
+                        <stop offset="1" stop-color="#f9a8d4"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <span class="bubble-float text-xs text-sky-400 -mt-1 ml-6">🫧</span>
+        </div>
+
+        <!-- 오른쪽 중간 돌고래 아이콘 -->
+        <div class="dolphin-float-right pointer-events-none absolute -right-2 sm:right-0 top-24 z-20 flex flex-col items-center">
+            <span class="bubble-float text-xs text-pink-400 mb-0.5 mr-6" style="animation-delay: 0.8s;">🫧</span>
+            <svg width="58" height="48" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md">
+                <path d="M54 31C50 21 41 14 29 14C25 14 22 15 19 16L14 10L15 18C10 21 7 26 6 30C4 31 2 32 2 34C2 36 6 36 10 35C15 37 22 37 29 35C35 33 41 34 46 38L44 44L52 40L58 43L55 36C56 34 55 32 54 31Z" fill="url(#dolphinGrad2)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="13" cy="27" r="2" fill="#334155"/>
+                <circle cx="12.4" cy="26.4" r="0.7" fill="#ffffff"/>
+                <ellipse cx="16" cy="30" rx="2.5" ry="1.4" fill="#ff9ec7" opacity="0.85"/>
+                <defs>
+                    <linearGradient id="dolphinGrad2" x1="2" y1="10" x2="58" y2="44" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#93c5fd"/>
+                        <stop offset="1" stop-color="#f472b6"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <!-- 왼쪽 하단 미니 돌고래 아이콘 -->
+        <div class="dolphin-float-left pointer-events-none absolute left-1 sm:left-3 bottom-6 z-20" style="animation-delay: 1.5s;">
+            <svg width="46" height="38" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-sm">
+                <path d="M54 31C50 21 41 14 29 14C25 14 22 15 19 16L14 10L15 18C10 21 7 26 6 30C4 31 2 32 2 34C2 36 6 36 10 35C15 37 22 37 29 35C35 33 41 34 46 38L44 44L52 40L58 43L55 36C56 34 55 32 54 31Z" fill="url(#dolphinGrad3)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="13" cy="27" r="2" fill="#334155"/>
+                <defs>
+                    <linearGradient id="dolphinGrad3" x1="2" y1="10" x2="58" y2="44" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#bae6fd"/>
+                        <stop offset="1" stop-color="#fbcfe8"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <!-- 오른쪽 하단 미니 돌고래 아이콘 -->
+        <div class="dolphin-float-right pointer-events-none absolute right-1 sm:right-3 bottom-8 z-20" style="animation-delay: 2.1s;">
+            <svg width="44" height="36" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-sm">
+                <path d="M54 31C50 21 41 14 29 14C25 14 22 15 19 16L14 10L15 18C10 21 7 26 6 30C4 31 2 32 2 34C2 36 6 36 10 35C15 37 22 37 29 35C35 33 41 34 46 38L44 44L52 40L58 43L55 36C56 34 55 32 54 31Z" fill="url(#dolphinGrad4)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="13" cy="27" r="2" fill="#334155"/>
+                <defs>
+                    <linearGradient id="dolphinGrad4" x1="2" y1="10" x2="58" y2="44" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#7dd3fc"/>
+                        <stop offset="1" stop-color="#f9a8d4"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <!-- 다마고치 본체 -->
+        <main id="tamagotchiContainer" class="tamagotchi-shell mt-3">
+            <div class="keychain-ring" aria-hidden="true"></div>
+            <div class="keychain-loop" aria-hidden="true"></div>
+            <div class="shell-gloss" aria-hidden="true"></div>
+
+            <!-- 상단 타이틀: binneulgochi -->
+            <div class="w-full flex items-center justify-between px-3 pt-0.5">
+                <span class="text-white/95 text-sm drop-shadow-xs">🐬 ˚₊</span>
+                <div class="px-3.5 py-0.5 rounded-full bg-white/70 border border-white/90 shadow-inner">
+                    <span class="text-sm sm:text-base tracking-wider bg-gradient-to-r from-sky-500 to-pink-500 bg-clip-text text-transparent font-bold">
+                        binneulgochi
+                    </span>
+                </div>
+                <span class="text-white/95 text-sm drop-shadow-xs">₊˚ 🐬</span>
+            </div>
+
+            <!-- 스크린 베젤 -->
+            <div class="screen-bezel my-1.5">
+                <!-- 베젤 상단 바 -->
+                <div class="flex items-center justify-between px-2 pb-1 text-[11px]">
+                    <div class="flex items-center gap-1.5">
+                        <span id="statusDot" class="inline-block w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                        <span id="modeBadge" class="font-bold text-slate-600">💤 잠자는 중</span>
+                    </div>
+                    <button id="zoomToggleBtn" type="button" class="text-slate-400 hover:text-pink-500 transition px-1.5 py-0.5 rounded bg-pink-50/85 text-[10px] cursor-pointer">
+                        🔍 확대
+                    </button>
+                </div>
+
+                <!-- 실제 LCD 디스플레이 -->
+                <div class="lcd-display" id="lcdDisplay">
+                    <!-- 상단 2칸 게이지 & 카운터 HUD -->
+                    <div class="w-full px-2.5 py-1.5 bg-gradient-to-r from-sky-100/95 via-white/95 to-pink-100/95 border-b border-pink-100 flex items-center justify-between text-[11px] z-30">
+                        <!-- 2칸 게이지 표시 -->
+                        <div class="flex items-center gap-1" title="하트 1번 + 두리안 1번으로 게이지 2칸을 채우면 꾸미기가 열려요!">
+                            <span class="text-slate-500 text-[10px]">게이지</span>
+                            <div id="gaugeHeartsContainer" class="flex items-center gap-0.5 text-sm leading-none">
+                                <span class="text-pink-200">♥</span>
+                                <span class="text-pink-200">♥</span>
+                            </div>
+                            <span id="gaugeCountText" class="text-[10px] font-bold text-pink-500 ml-0.5">(0/2)</span>
+                        </div>
+
+                        <!-- 하트 / 두리안 잔여 횟수 -->
+                        <div class="flex items-center gap-1 text-[10px] text-slate-600">
+                            <span id="heartCountBadge" class="px-1.5 py-0.5 rounded-full bg-pink-100/90 text-pink-700">💖 1</span>
+                            <span id="durianCountBadge" class="px-1.5 py-0.5 rounded-full bg-lime-100/90 text-lime-800">🍈 1</span>
+                        </div>
+                    </div>
+
+                    <!-- 미디어 재생 영역 (Image / Video / Fallback Canvas) -->
+                    <div class="relative flex-1 w-full h-full bg-gradient-to-b from-sky-50 to-pink-50 overflow-hidden flex items-center justify-center">
+                        <!-- 이미지 플레이어 (sleep.jpg, event.jpg, fail.jpg, strawberry.jpg) -->
+                        <img id="customImagePlayer" class="hidden w-full h-full object-cover" alt="binneulgochi 화면">
+
+                        <!-- 비디오 플레이어 (durian.mp4, goodmorning.mp4, success.mp4, repanda.mp4, rabbit.mp4) -->
+                        <video id="customVideoPlayer" class="hidden w-full h-full object-cover bg-black" playsinline></video>
+
+                        <!-- 미디어 파일 로드 실패 시 자동 대체되는 내장 2D 캔버스 -->
+                        <canvas id="tamaCanvas" class="w-full h-full block"></canvas>
+
+                        <!-- 위에서 아래로 내려오는 Zzz & 도트(딸기/하트) 낙하 오버레이 -->
+                        <div id="fallingOverlayLayer" class="absolute inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+                        <!-- 돌발 이벤트 5초 카운트다운 오버레이 -->
+                        <div id="emergencyOverlay" class="hidden absolute inset-0 z-30 pointer-events-none flex flex-col justify-between p-2.5 emergency-frame bg-rose-500/15">
+                            <div class="flex items-center justify-between bg-rose-600/95 text-white px-2.5 py-1 rounded-xl shadow-md">
+                                <div class="flex items-center gap-1 text-xs font-bold">
+                                    <span class="animate-bounce">🚨</span>
+                                    <span>방전 위험!!! 말벌 아저씨 터치!</span>
+                                </div>
+                                <span id="emergencyTimerText" class="text-sm font-bold text-amber-200">5.0초</span>
+                            </div>
+
+                            <!-- 5초 타이머 진행 바 -->
+                            <div class="w-full h-2.5 bg-white/85 rounded-full overflow-hidden border border-rose-400 shadow-inner mb-7">
+                                <div id="emergencyTimerBar" class="h-full bg-gradient-to-r from-amber-400 via-rose-500 to-red-600 w-full"></div>
+                            </div>
+                        </div>
+
+                        <!-- 꾸미기 3종 선택 패널 (게이지 2/2 달성 후 꾸미기 클릭 시 표시) -->
+                        <div id="dressupSelectorOverlay" class="hidden absolute inset-0 z-30 bg-white/85 backdrop-blur-xs flex flex-col items-center justify-center p-3 text-center">
+                            <div class="text-xs font-bold text-sky-600 mb-0.5">✨ 게이지 2/2 완성! 꾸미기 오픈 ✨</div>
+                            <div class="text-sm text-slate-700 mb-3">원하는 짱꾸를 선택해주세요!</div>
+                            <div class="grid grid-cols-3 gap-2 w-full max-w-[265px]">
+                                <button type="button" data-outfit="strawberry" class="outfit-choice-btn p-2 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 flex flex-col items-center gap-1 shadow-xs cursor-pointer transition active:scale-95">
+                                    <span class="text-2xl">🍓</span>
+                                    <span class="text-xs font-bold text-rose-700">딸기</span>
+                                </button>
+                                <button type="button" data-outfit="repanda" class="outfit-choice-btn p-2 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 flex flex-col items-center gap-1 shadow-xs cursor-pointer transition active:scale-95">
+                                    <span class="text-2xl">🦊</span>
+                                    <span class="text-xs font-bold text-amber-800">랫서</span>
+                                </button>
+                                <button type="button" data-outfit="rabbit" class="outfit-choice-btn p-2 rounded-2xl bg-pink-50 hover:bg-pink-100 border-2 border-pink-300 flex flex-col items-center gap-1 shadow-xs cursor-pointer transition active:scale-95">
+                                    <span class="text-2xl">🐰</span>
+                                    <span class="text-xs font-bold text-pink-700">토끼</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 레트로 스캔라인 -->
+                        <div class="lcd-scanlines"></div>
+
+                        <!-- 하단 대사 말풍선 -->
+                        <div class="absolute bottom-1.5 inset-x-2 z-25 pointer-events-none flex justify-center">
+                            <span id="captionText" class="px-3 py-1 rounded-full bg-white/92 border border-pink-200 text-xs text-slate-700 shadow-xs truncate max-w-full font-bold">
+                                누늘 못 떠
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 베젤 하단 안내 -->
+                <div class="flex items-center justify-between px-3 pt-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-300"></span>
+                    <span id="subHintText" class="inline-block max-w-[78%] rounded-full border border-white bg-white/95 px-2 py-1 text-[9px] sm:text-[10px] font-bold text-pink-600 text-center leading-tight shadow-sm tracking-wide">하트(1) + 두리안(1)로 게이지 채우기!</span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-pink-300"></span>
+                </div>
+            </div>
+
+            <!-- 바깥 4개 버튼 영역 (하트, 두리안, 말벌 아저씨, 꾸미기) -->
+            <div class="w-full px-1.5 pt-1 pb-0.5">
+                <div class="grid grid-cols-4 gap-2 sm:gap-2.5 items-center justify-items-center">
+                    <!-- 1. 하트 버튼 (1회) -->
+                    <button type="button" id="btnHeart" class="tama-btn btn-heart w-16 h-16 sm:w-[70px] sm:h-[70px] p-1 group">
+                        <span class="text-2xl sm:text-3xl leading-none group-hover:scale-110 transition-transform">💖</span>
+                        <span class="text-[8px] sm:text-[9px] text-pink-700 font-bold mt-0.5">하트</span>
+                        <span id="btnHeartSub" class="text-[7px] text-pink-600 leading-none">남음 1회</span>
+                    </button>
+
+                    <!-- 2. 두리안 버튼 (1회) -->
+                    <button type="button" id="btnDurian" class="tama-btn btn-durian w-16 h-16 sm:w-[70px] sm:h-[70px] p-1 group">
+                        <span class="text-2xl sm:text-3xl leading-none group-hover:scale-110 transition-transform">🍈</span>
+                        <span class="text-[8px] sm:text-[9px] text-lime-900 font-bold mt-0.5">두리안</span>
+                        <span id="btnDurianSub" class="text-[7px] text-lime-700 leading-none">남음 1회</span>
+                    </button>
+
+                    <!-- 3. 말벌 아저씨 버튼 (돌발 방전 위험 전용) -->
+                    <button type="button" id="btnWasp" class="tama-btn btn-wasp w-16 h-16 sm:w-[70px] sm:h-[70px] p-1 group">
+                        <span class="text-2xl sm:text-3xl leading-none group-hover:scale-110 transition-transform">🐝</span>
+                        <span class="text-[8px] sm:text-[9px] text-amber-900 font-bold mt-0.5 tracking-tighter">말벌 아저씨</span>
+                        <span id="btnWaspSub" class="text-[7px] text-amber-700 leading-none">대기 중</span>
+                    </button>
+
+                    <!-- 4. 꾸미기 버튼 (게이지 2/2 달성 시 해금) -->
+                    <button type="button" id="btnDressup" disabled class="tama-btn btn-dressup w-16 h-16 sm:w-[70px] sm:h-[70px] p-1 group">
+                        <span id="btnDressupIcon" class="text-2xl sm:text-3xl leading-none">🔒</span>
+                        <span class="text-[8px] sm:text-[9px] text-sky-900 font-bold mt-0.5">꾸미기</span>
+                        <span id="btnDressupSub" class="text-[7px] text-sky-700 leading-none">2칸 필요</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 하단 안내 문구 -->
+    <p class="mt-3 px-3 py-2 text-[11px] sm:text-xs text-slate-700 text-center z-10 max-w-sm leading-relaxed bg-white/95 border border-white rounded-xl shadow-sm">
+        <span class="block">기본 상태에서 <span class="text-pink-500 font-bold">하트</span>와 <span class="text-lime-700 font-bold">두리안</span>을 눌러 게이지 2칸을 채우면 <span class="text-sky-600 font-bold">꾸미기</span>가 열려요!</span>
+        <span class="block mt-1 text-rose-600 font-bold">돌발 방전 상태가 오면 5초 안에 말벌 아저씨를 불러주세요!</span>
+    </p>
+
+    <!-- 미디어 경로 확인 및 로컬 파일 미리보기/테스트 모달 -->
+    <div id="mediaModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl w-full max-w-lg max-h-[88vh] flex flex-col p-5 sm:p-6 shadow-2xl border-4 border-pink-100">
+            <div class="flex items-center justify-between pb-3 border-b border-pink-100">
+                <div>
+                    <h2 class="text-lg text-slate-800 flex items-center gap-2">
+                        <span>🎬</span>
+                        <span>binneulgochi 미디어 경로 & 로컬 테스트</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                        기본적으로 GitHub의 <code class="bg-pink-50 px-1 rounded text-pink-600">./videos/</code> 폴더 파일을 불러오며, 내 기기 파일로 즉시 미리볼 수도 있어요.
+                    </p>
+                </div>
+                <button id="closeMediaModalBtn" type="button" class="w-8 h-8 rounded-full bg-pink-50 text-pink-500 hover:bg-pink-100 flex items-center justify-center text-lg cursor-pointer shrink-0">
+                    ✕
+                </button>
+            </div>
+
+            <div id="mediaSlotContainer" class="flex-1 overflow-y-auto py-3 space-y-2.5 pr-1"></div>
+
+            <div class="pt-3 border-t border-pink-100 flex items-center justify-between gap-2">
+                <button id="clearAllMediaBtn" type="button" class="px-3.5 py-2.5 rounded-2xl bg-slate-100 text-slate-600 text-xs hover:bg-slate-200 cursor-pointer">
+                    기본 ./videos/ 경로로 복원
+                </button>
+                <button id="doneMediaModalBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-sky-400 to-pink-400 text-white font-bold text-sm shadow-md hover:opacity-95 cursor-pointer">
+                    확인
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * binneulgochi (빈늘고치) 스토리 웹앱
+         * - 기본 상태: ./videos/sleep.jpg + Zzz 내려오는 모션 + "누늘 못 떠" (게이지 0/2)
+         * - 하트 버튼(1회): ./videos/goodmorning.mp4 + "굿모닝..! 함빈도 좋은 하루!"
+         * - 두리안 버튼(1회): ./videos/durian.mp4 + "움냠냠 두리안 먹으니까 행복해져따."
+         * - 돌발 이벤트: ./videos/event.jpg + "방전 위험!!!" (5초 카운트다운)
+         *   -> 5초 내 [🐝 말벌 아저씨] 클릭 성공: ./videos/success.mp4 + "말벌 아저씨로 재충전 성공!"
+         *   -> 5초 초과 실패: ./videos/fail.jpg -> 게이지 0 초기화 후 기본 잠 상태로 복귀
+         * - 꾸미기 (게이지 2/2 달성 시 해금):
+         *   -> 딸기: ./videos/strawberry.jpg + 도트 딸기 내려오는 효과 + "상큼달콤 딸기 짱꾸 완성!"
+         *   -> 랫서: ./videos/redpanda.mp4 + "귀엽지만 조금 사나운 짱구리"
+         *   -> 토끼: ./videos/rabbit.mp4 + 도트 하트 내려오는 효과 + "깡총깡총 사랑스러운 토끼 짱꾸!"
+         */
+
+        // ==========================================
+        // 1. 기본 파일 매핑 (GitHub ./videos/ 폴더 기준)
+        // ==========================================
+        const DEFAULT_MEDIA_CONFIG = {
+            sleep: {
+                url: './videos/sleep.jpg',
+                type: 'image',
+                label: '1. 기본 잠 상태',
+                emoji: '💤',
+                desc: 'sleep.jpg (Zzz 내려오는 모션)'
+            },
+            goodmorning: {
+                url: './videos/goodmorning.mp4',
+                type: 'video',
+                label: '2. 하트 (깨우기)',
+                emoji: '💖',
+                desc: 'goodmorning.mp4 (굿모닝..! 함빈도 좋은 하루!)'
+            },
+            durian: {
+                url: './videos/durian.mp4',
+                type: 'video',
+                label: '3. 두리안 먹기',
+                emoji: '🍈',
+                desc: 'durian.mp4 (움냠냠 두리안 먹으니까 행복해져따.)'
+            },
+            event: {
+                url: './videos/event.jpg',
+                type: 'image',
+                label: '4. 돌발 이벤트',
+                emoji: '🚨',
+                desc: 'event.jpg (방전 위험!!!)'
+            },
+            success: {
+                url: './videos/success.mp4',
+                type: 'video',
+                label: '5. 말벌 아저씨 성공',
+                emoji: '🐝',
+                desc: 'success.mp4 (말벌 아저씨로 재충전 성공!)'
+            },
+            fail: {
+                url: './videos/fail.jpg',
+                type: 'image',
+                label: '6. 돌발 실패',
+                emoji: '🪫',
+                desc: 'fail.jpg (게이지 0으로 리셋)'
+            },
+            strawberry: {
+                url: './videos/strawberry.jpg',
+                type: 'image',
+                label: '7. 꾸미기 - 딸기',
+                emoji: '🍓',
+                desc: 'strawberry.jpg + 도트 딸기 내려오는 효과'
+            },
+            repanda: {
+                url: './videos/redpanda.mp4',
+                type: 'video',
+                label: '8. 꾸미기 - 랫서',
+                emoji: '🦊',
+                desc: 'redpanda.mp4 (귀엽지만 조금 사나운 짱구리)'
+            },
+            rabbit: {
+                url: './videos/rabbit.mp4',
+                type: 'video',
+                label: '9. 꾸미기 - 토끼',
+                emoji: '🐰',
+                desc: 'rabbit.mp4 + 도트 하트 내려오는 효과'
+            }
+        };
+
+        const SCENE_INFO = {
+            sleep: {
+                badge: '💤 잠자는 중',
+                dotClass: 'bg-sky-400',
+                caption: '누늘 못 떠',
+                bgTop: '#1e294b',
+                bgBottom: '#3b4d80'
+            },
+            durian: {
+                badge: '🍈 두리안 타임',
+                dotClass: 'bg-lime-500',
+                caption: '움냠냠 두리안 먹으니까 행복해져따.',
+                bgTop: '#f3fce8',
+                bgBottom: '#dcf5c4'
+            },
+            goodmorning: {
+                badge: '💖 하트 깨우기',
+                dotClass: 'bg-pink-400',
+                caption: '굿모닝..! 함빈도 좋은 하루!',
+                bgTop: '#ffe8f3',
+                bgBottom: '#ffd1e8'
+            },
+            event: {
+                badge: '🚨 돌발 이벤트!',
+                dotClass: 'bg-rose-500',
+                caption: '방전 위험!!!',
+                bgTop: '#4c0519',
+                bgBottom: '#881337'
+            },
+            success: {
+                badge: '🐝 재충전 성공!',
+                dotClass: 'bg-amber-400',
+                caption: '말벌 아저씨로 재충전 성공!',
+                bgTop: '#fef9c3',
+                bgBottom: '#fde047'
+            },
+            fail: {
+                badge: '🪫 방전 실패...',
+                dotClass: 'bg-slate-500',
+                caption: '방전되어 버렸다... 다시 잠들어버림',
+                bgTop: '#1e293b',
+                bgBottom: '#334155'
+            },
+            dressup_select: {
+                badge: '🎀 꾸미기 선택',
+                dotClass: 'bg-sky-500',
+                caption: '게이지 2칸 완성! 딸기·랫서·토끼 중 골라주세요!',
+                bgTop: '#eef8ff',
+                bgBottom: '#ffeaf5'
+            },
+            strawberry: {
+                badge: '🍓 꾸미기: 딸기',
+                dotClass: 'bg-rose-500',
+                caption: '상큼달콤 딸기 짱꾸 완성!',
+                bgTop: '#fff1f2',
+                bgBottom: '#fecdd3'
+            },
+            repanda: {
+                badge: '🦊 꾸미기: 랫서',
+                dotClass: 'bg-amber-500',
+                caption: '귀엽지만 조금 사나운 짱구리',
+                bgTop: '#fffbeb',
+                bgBottom: '#fde68a'
+            },
+            rabbit: {
+                badge: '🐰 꾸미기: 토끼',
+                dotClass: 'bg-pink-500',
+                caption: '깡총깡총 사랑스러운 토끼 짱꾸!',
+                bgTop: '#fff0f7',
+                bgBottom: '#ffd6ea'
+            }
+        };
+
+        // ==========================================
+        // 2. 상태 관리
+        // ==========================================
+        const state = {
+            currentScene: 'sleep',
+            heartUsed: 0,              // 최대 1
+            durianUsed: 0,             // 최대 1
+            isEmergency: false,
+            emergencyTriggeredCount: 0,
+            emergencyTimerId: null,
+            emergencyStartTime: 0,
+            emergencyDuration: 5000,   // 5초 제한
+            sceneTimeoutId: null,
+            soundEnabled: true,
+            isZoomed: false,
+            animTime: 0,
+            lastFrameTime: 0,
+            // 로컬 테스트용 임시 파일 오버라이드 { url, type, name }
+            localOverrides: {}
+        };
+
+        // DOM 요소
+        const shellEl = document.getElementById('tamagotchiContainer');
+        const canvas = document.getElementById('tamaCanvas');
+        const ctx = canvas.getContext('2d');
+        const customImageEl = document.getElementById('customImagePlayer');
+        const customVideoEl = document.getElementById('customVideoPlayer');
+        const fallingOverlayLayer = document.getElementById('fallingOverlayLayer');
+
+        const statusDot = document.getElementById('statusDot');
+        const modeBadge = document.getElementById('modeBadge');
+        const gaugeHeartsContainer = document.getElementById('gaugeHeartsContainer');
+        const gaugeCountText = document.getElementById('gaugeCountText');
+        const durianCountBadge = document.getElementById('durianCountBadge');
+        const heartCountBadge = document.getElementById('heartCountBadge');
+        const captionText = document.getElementById('captionText');
+        const subHintText = document.getElementById('subHintText');
+
+        const emergencyOverlay = document.getElementById('emergencyOverlay');
+        const emergencyTimerText = document.getElementById('emergencyTimerText');
+        const emergencyTimerBar = document.getElementById('emergencyTimerBar');
+        const dressupSelectorOverlay = document.getElementById('dressupSelectorOverlay');
+
+        const btnDurian = document.getElementById('btnDurian');
+        const btnHeart = document.getElementById('btnHeart');
+        const btnWasp = document.getElementById('btnWasp');
+        const btnDressup = document.getElementById('btnDressup');
+        const btnHeartSub = document.getElementById('btnHeartSub');
+        const btnDurianSub = document.getElementById('btnDurianSub');
+        const btnWaspSub = document.getElementById('btnWaspSub');
+        const btnDressupIcon = document.getElementById('btnDressupIcon');
+        const btnDressupSub = document.getElementById('btnDressupSub');
+
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundIcon = document.getElementById('soundIcon');
+        const soundLabel = document.getElementById('soundLabel');
+        const testEmergencyBtn = document.getElementById('testEmergencyBtn');
+        const resetGameBtn = document.getElementById('resetGameBtn');
+        const zoomToggleBtn = document.getElementById('zoomToggleBtn');
+        const zoomBackdrop = document.getElementById('zoomBackdrop');
+
+        const mediaModal = document.getElementById('mediaModal');
+        const mediaSlotContainer = document.getElementById('mediaSlotContainer');
+        const openMediaModalBtn = document.getElementById('openMediaModalBtn');
+        const closeMediaModalBtn = document.getElementById('closeMediaModalBtn');
+        const doneMediaModalBtn = document.getElementById('doneMediaModalBtn');
+        const clearAllMediaBtn = document.getElementById('clearAllMediaBtn');
+
+        // ==========================================
+        // 3. 레트로 사운드 효과 (Web Audio API)
+        // ==========================================
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playBeep(freq, duration = 0.12, type = 'triangle', delay = 0, vol = 0.11) {
+            if (!state.soundEnabled) return;
+            ensureAudio();
+            if (!audioCtx) return;
+            try {
+                const now = audioCtx.currentTime + delay;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            } catch (e) {}
+        }
+
+        function playSoundEffect(kind) {
+            if (!state.soundEnabled) return;
+            if (kind === 'durian') {
+                playBeep(440, 0.09, 'triangle', 0);
+                playBeep(554, 0.09, 'triangle', 0.09);
+                playBeep(659, 0.16, 'triangle', 0.18);
+            } else if (kind === 'heart') {
+                playBeep(587, 0.09, 'sine', 0);
+                playBeep(784, 0.09, 'sine', 0.09);
+                playBeep(987, 0.18, 'sine', 0.18);
+            } else if (kind === 'sleep') {
+                playBeep(493, 0.2, 'sine', 0);
+                playBeep(392, 0.28, 'sine', 0.22);
+            } else if (kind === 'emergency') {
+                playBeep(880, 0.1, 'square', 0, 0.09);
+                playBeep(660, 0.1, 'square', 0.12, 0.09);
+                playBeep(880, 0.1, 'square', 0.24, 0.09);
+                playBeep(660, 0.12, 'square', 0.36, 0.09);
+            } else if (kind === 'success') {
+                playBeep(523, 0.08, 'triangle', 0);
+                playBeep(659, 0.08, 'triangle', 0.08);
+                playBeep(784, 0.08, 'triangle', 0.16);
+                playBeep(1046, 0.24, 'triangle', 0.24);
+            } else if (kind === 'fail') {
+                playBeep(392, 0.16, 'sawtooth', 0, 0.07);
+                playBeep(349, 0.16, 'sawtooth', 0.17, 0.07);
+                playBeep(293, 0.32, 'sawtooth', 0.34, 0.07);
+            } else if (kind === 'unlock') {
+                playBeep(523, 0.09, 'triangle', 0);
+                playBeep(659, 0.09, 'triangle', 0.09);
+                playBeep(784, 0.09, 'triangle', 0.18);
+                playBeep(1046, 0.12, 'triangle', 0.27);
+                playBeep(1318, 0.28, 'triangle', 0.39);
+            }
+        }
+
+        // ==========================================
+        // 4. 게이지 & 버튼 UI 업데이트
+        // ==========================================
+        function getTotalGauge() {
+            return state.heartUsed + state.durianUsed; // 0 ~ 2
+        }
+
+        function updateStatusUI() {
+            const total = getTotalGauge();
+            const remainHeart = Math.max(0, 1 - state.heartUsed);
+            const remainDurian = Math.max(0, 1 - state.durianUsed);
+
+            // 상단 2칸 하트 게이지
+            let heartsHtml = '';
+            for (let i = 1; i <= 2; i++) {
+                heartsHtml += i <= total
+                    ? '<span class="text-pink-500 drop-shadow-2xs">♥</span>'
+                    : '<span class="text-pink-200">♥</span>';
+            }
+            gaugeHeartsContainer.innerHTML = heartsHtml;
+            gaugeCountText.textContent = `(${total}/2)`;
+
+            // 잔여 횟수 배지 & 버튼 하단 텍스트
+            heartCountBadge.textContent = `💖 ${remainHeart}`;
+            durianCountBadge.textContent = `🍈 ${remainDurian}`;
+            btnHeartSub.textContent = `남음 ${remainHeart}회`;
+            btnDurianSub.textContent = `남음 ${remainDurian}회`;
+
+            // 돌발 이벤트 중 버튼 상태: 오직 [🐝 말벌 아저씨] 버튼만 강조
+            if (state.isEmergency) {
+                btnDressup.disabled = true;
+                btnWasp.disabled = false;
+                btnWasp.classList.add('urgent-wasp-btn');
+                btnWaspSub.textContent = '지금 클릭!!';
+                subHintText.textContent = '🚨 5초 안에 [🐝 말벌 아저씨] 버튼을 눌러 재충전하세요!';
+                return;
+            } else {
+                btnWasp.classList.remove('urgent-wasp-btn');
+                btnWaspSub.textContent = '대기 중';
+            }
+
+            // 하트 / 두리안 잔여 횟수에 따른 활성/비활성
+            btnHeart.disabled = remainHeart <= 0;
+            btnDurian.disabled = remainDurian <= 0;
+
+            // 게이지 2칸 달성 시 꾸미기 해금
+            if (total >= 2) {
+                btnDressup.disabled = false;
+                btnDressupIcon.textContent = '🎀';
+                btnDressupSub.textContent = '해금 완료!';
+                btnDressup.classList.add('dressup-unlocked-pulse');
+                subHintText.textContent = '✨ 게이지 2/2 완성! [꾸미기] 버튼을 눌러보세요!';
+            } else {
+                btnDressup.disabled = true;
+                btnDressupIcon.textContent = '🔒';
+                btnDressupSub.textContent = `${2 - total}칸 필요`;
+                btnDressup.classList.remove('dressup-unlocked-pulse');
+                subHintText.textContent = `남은 횟수: 하트 ${remainHeart}번 · 두리안 ${remainDurian}번`;
+            }
+        }
+
+        // ==========================================
+        // 5. 도트 & Zzz 낙하 오버레이 (영상/이미지 위 유지)
+        // ==========================================
+        function createPixelStrawberrySVG() {
+            return `<svg width="18" height="18" viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                <rect x="5" y="0" width="2" height="2" fill="#16a34a"/>
+                <rect x="3" y="2" width="6" height="2" fill="#22c55e"/>
+                <rect x="2" y="4" width="8" height="3" fill="#f43f5e"/>
+                <rect x="3" y="7" width="6" height="2" fill="#f43f5e"/>
+                <rect x="4" y="9" width="4" height="2" fill="#e11d48"/>
+                <rect x="5" y="11" width="2" height="1" fill="#be123c"/>
+                <rect x="4" y="5" width="1" height="1" fill="#fef08a"/>
+                <rect x="7" y="5" width="1" height="1" fill="#fef08a"/>
+                <rect x="5" y="8" width="1" height="1" fill="#fef08a"/>
+            </svg>`;
+        }
+
+        function createPixelHeartSVG() {
+            return `<svg width="18" height="16" viewBox="0 0 11 10" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="1" width="2" height="1" fill="#f472b6"/>
+                <rect x="7" y="1" width="2" height="1" fill="#f472b6"/>
+                <rect x="1" y="2" width="4" height="2" fill="#ec4899"/>
+                <rect x="6" y="2" width="4" height="2" fill="#ec4899"/>
+                <rect x="1" y="4" width="9" height="2" fill="#db2777"/>
+                <rect x="2" y="6" width="7" height="2" fill="#ec4899"/>
+                <rect x="4" y="8" width="3" height="1" fill="#f472b6"/>
+                <rect x="5" y="9" width="1" height="1" fill="#f472b6"/>
+                <rect x="2" y="2" width="1" height="1" fill="#ffffff"/>
+            </svg>`;
+        }
+
+        function updateFallingOverlays(sceneKey) {
+            fallingOverlayLayer.innerHTML = '';
+
+            // 1) 기본 잠 상태: Zzz 내려오는 모션
+            if (sceneKey === 'sleep') {
+                const zzzList = ['Zzz', 'zZ', 'Z', 'Zzz', 'z'];
+                for (let i = 0; i < 6; i++) {
+                    const el = document.createElement('span');
+                    el.className = 'falling-particle font-bold text-sky-200 drop-shadow-[0_1px_2px_rgba(30,41,59,0.85)]';
+                    el.style.fontSize = i % 2 === 0 ? '15px' : '12px';
+                    el.textContent = zzzList[i % zzzList.length];
+                    el.style.left = `${12 + ((i * 15) % 76)}%`;
+                    el.style.animationDuration = `${(2.6 + (i % 3) * 0.45).toFixed(2)}s`;
+                    el.style.animationDelay = `${(i * 0.45).toFixed(2)}s`;
+                    fallingOverlayLayer.appendChild(el);
+                }
+            }
+            // 2) 꾸미기 딸기: 도트 딸기 내려오는 효과
+            else if (sceneKey === 'strawberry') {
+                for (let i = 0; i < 9; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'falling-particle';
+                    el.innerHTML = createPixelStrawberrySVG();
+                    el.style.left = `${8 + ((i * 11) % 84)}%`;
+                    el.style.animationDuration = `${(2.3 + (i % 3) * 0.4).toFixed(2)}s`;
+                    el.style.animationDelay = `${(i * 0.32).toFixed(2)}s`;
+                    fallingOverlayLayer.appendChild(el);
+                }
+            }
+            // 3) 꾸미기 토끼: 도트 하트 내려오는 효과
+            else if (sceneKey === 'rabbit') {
+                for (let i = 0; i < 9; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'falling-particle';
+                    el.innerHTML = createPixelHeartSVG();
+                    el.style.left = `${8 + ((i * 11) % 84)}%`;
+                    el.style.animationDuration = `${(2.2 + (i % 3) * 0.4).toFixed(2)}s`;
+                    el.style.animationDelay = `${(i * 0.32).toFixed(2)}s`;
+                    fallingOverlayLayer.appendChild(el);
+                }
+            }
+        }
+
+        // ==========================================
+        // 6. 씬 전환 & 미디어 재생 (이미지/비디오 + 로드 실패 시 폴백)
+        // ==========================================
+        function getMediaSource(slotKey) {
+            if (state.localOverrides[slotKey]) {
+                return state.localOverrides[slotKey];
+            }
+            return DEFAULT_MEDIA_CONFIG[slotKey] || null;
+        }
+
+        function showFallbackCanvas() {
+            customImageEl.classList.add('hidden');
+            customVideoEl.classList.add('hidden');
+            canvas.classList.remove('hidden');
+        }
+
+        function setScene(sceneKey, onCompleteCallback = null) {
+            clearTimeout(state.sceneTimeoutId);
+            state.currentScene = sceneKey;
+
+            const info = SCENE_INFO[sceneKey] || SCENE_INFO.sleep;
+            modeBadge.textContent = info.badge;
+            statusDot.className = `inline-block w-2 h-2 rounded-full animate-pulse ${info.dotClass}`;
+            captionText.textContent = info.caption;
+
+            // 꾸미기 선택 오버레이 제어
+            if (sceneKey === 'dressup_select') {
+                dressupSelectorOverlay.classList.remove('hidden');
+            } else {
+                dressupSelectorOverlay.classList.add('hidden');
+            }
+
+            // Zzz 및 도트 낙하 오버레이 업데이트
+            updateFallingOverlays(sceneKey);
+
+            // 미디어 초기화
+            customVideoEl.pause();
+            customVideoEl.onended = null;
+            customVideoEl.onerror = null;
+            customImageEl.onerror = null;
+
+            const media = sceneKey === 'dressup_select' ? null : getMediaSource(sceneKey);
+
+            if (!media) {
+                showFallbackCanvas();
+                if (onCompleteCallback) {
+                    state.sceneTimeoutId = setTimeout(onCompleteCallback, 3200);
+                }
+                return;
+            }
+
+            if (media.type === 'image') {
+                customVideoEl.classList.add('hidden');
+                canvas.classList.add('hidden');
+                customImageEl.classList.remove('hidden');
+
+                customImageEl.onerror = () => {
+                    showFallbackCanvas();
+                };
+                customImageEl.src = media.url;
+
+                if (onCompleteCallback) {
+                    state.sceneTimeoutId = setTimeout(onCompleteCallback, 2800);
+                }
+            } else if (media.type === 'video') {
+                customImageEl.classList.add('hidden');
+                canvas.classList.add('hidden');
+                customVideoEl.classList.remove('hidden');
+
+                // 꾸미기(랫서, 토끼) 영상은 반복 재생, 이벤트성 영상(두리안, 굿모닝, 성공)은 1회 재생 후 다음 단계 이동
+                const isLoopScene = (sceneKey === 'repanda' || sceneKey === 'rabbit');
+                customVideoEl.loop = isLoopScene;
+                customVideoEl.muted = !state.soundEnabled;
+                customVideoEl.src = media.url;
+                customVideoEl.currentTime = 0;
+
+                // 영상 파일이 아직 없거나 로드 오류 시 내장 애니메이션으로 자동 폴백
+                customVideoEl.onerror = () => {
+                    showFallbackCanvas();
+                    if (onCompleteCallback) {
+                        state.sceneTimeoutId = setTimeout(onCompleteCallback, 3400);
+                    }
+                };
+
+                if (onCompleteCallback && !isLoopScene) {
+                    customVideoEl.onended = () => {
+                        onCompleteCallback();
+                    };
+                }
+
+                customVideoEl.play().catch(() => {
+                    // 브라우저 자동재생 정책 대비 음소거 후 재생 시도
+                    customVideoEl.muted = true;
+                    customVideoEl.play().catch(() => {
+                        showFallbackCanvas();
+                        if (onCompleteCallback) {
+                            state.sceneTimeoutId = setTimeout(onCompleteCallback, 3400);
+                        }
+                    });
+                });
+            }
+        }
+
+        // ==========================================
+        // 7. 돌발 이벤트 (event.jpg -> 5초 내 하트 -> success.mp4 / fail.jpg)
+        // ==========================================
+        function triggerEmergency() {
+            if (state.isEmergency) return;
+
+            clearTimeout(state.sceneTimeoutId);
+            state.isEmergency = true;
+            state.emergencyTriggeredCount += 1;
+            state.emergencyStartTime = performance.now();
+
+            shellEl.classList.add('emergency-shake');
+            emergencyOverlay.classList.remove('hidden');
+            setScene('event');
+            updateStatusUI();
+            playSoundEffect('emergency');
+
+            if (state.emergencyTimerId) cancelAnimationFrame(state.emergencyTimerId);
+
+            function tickEmergencyTimer(now) {
+                if (!state.isEmergency) return;
+
+                const elapsed = now - state.emergencyStartTime;
+                const remaining = Math.max(0, state.emergencyDuration - elapsed);
+                const ratio = remaining / state.emergencyDuration;
+
+                emergencyTimerText.textContent = `${(remaining / 1000).toFixed(1)}초`;
+                emergencyTimerBar.style.width = `${(ratio * 100).toFixed(1)}%`;
+
+                if (remaining <= 0) {
+                    handleEmergencyFail();
+                } else {
+                    state.emergencyTimerId = requestAnimationFrame(tickEmergencyTimer);
+                }
+            }
+
+            state.emergencyTimerId = requestAnimationFrame(tickEmergencyTimer);
+        }
+
+        function handleEmergencySuccess() {
+            if (!state.isEmergency) return;
+            state.isEmergency = false;
+            if (state.emergencyTimerId) cancelAnimationFrame(state.emergencyTimerId);
+
+            shellEl.classList.remove('emergency-shake');
+            emergencyOverlay.classList.add('hidden');
+            updateStatusUI();
+            playSoundEffect('success');
+
+            // success.mp4 ("말벌 아저씨로 재충전 성공!") 재생 후 다음 흐름으로 복귀
+            setScene('success', () => {
+                proceedAfterAction();
+            });
+        }
+
+        function handleEmergencyFail() {
+            state.isEmergency = false;
+            if (state.emergencyTimerId) cancelAnimationFrame(state.emergencyTimerId);
+
+            shellEl.classList.remove('emergency-shake');
+            emergencyOverlay.classList.add('hidden');
+            playSoundEffect('fail');
+
+            // fail.jpg 표시 후 게이지 0 리셋 및 기본 잠 상태 복귀
+            setScene('fail', () => {
+                state.heartUsed = 0;
+                state.durianUsed = 0;
+                updateStatusUI();
+                setScene('sleep');
+            });
+        }
+
+        // ==========================================
+        // 8. 바깥 4개 버튼 액션 처리 (하트, 두리안, 말벌 아저씨, 꾸미기)
+        // ==========================================
+        function pulseButton(btnEl) {
+            btnEl.classList.add('pressed');
+            setTimeout(() => btnEl.classList.remove('pressed'), 160);
+        }
+
+        function proceedAfterAction() {
+            if (state.isEmergency) return;
+            const total = getTotalGauge();
+
+            // 첫 번째 행동 완료 직후(게이지 1/2 시점) 돌발 이벤트 1회 발생
+            if (total === 1 && state.emergencyTriggeredCount === 0) {
+                triggerEmergency();
+                return;
+            }
+
+            // 게이지 2칸 달성 시 꾸미기 자동 오픈, 아니면 잠 상태로 복귀
+            if (total >= 2) {
+                playSoundEffect('unlock');
+                setScene('dressup_select');
+            } else {
+                setScene('sleep');
+            }
+        }
+
+        // 1) 하트 버튼 클릭 -> goodmorning.mp4 ("굿모닝..! 함빈도 좋은 하루!")
+        btnHeart.addEventListener('click', () => {
+            pulseButton(btnHeart);
+
+            if (state.isEmergency) {
+                subHintText.textContent = '🐝 돌발 방전 중엔 [말벌 아저씨] 버튼을 눌러야 해요!';
+                playBeep(330, 0.08, 'square', 0, 0.06);
+                return;
+            }
+
+            if (state.heartUsed >= 1) return;
+
+            state.heartUsed += 1;
+            updateStatusUI();
+            playSoundEffect('heart');
+
+            setScene('goodmorning', () => {
+                proceedAfterAction();
+            });
+        });
+
+        // 2) 두리안 버튼 클릭 -> durian.mp4 ("움냠냠 두리안 먹으니까 행복해져따.")
+        btnDurian.addEventListener('click', () => {
+            pulseButton(btnDurian);
+
+            if (state.isEmergency) {
+                subHintText.textContent = '🐝 돌발 방전 중엔 [말벌 아저씨] 버튼을 눌러야 해요!';
+                playBeep(330, 0.08, 'square', 0, 0.06);
+                return;
+            }
+
+            if (state.durianUsed >= 1) return;
+
+            state.durianUsed += 1;
+            updateStatusUI();
+            playSoundEffect('durian');
+
+            setScene('durian', () => {
+                proceedAfterAction();
+            });
+        });
+
+        // 3) 말벌 아저씨 버튼 클릭 -> 돌발 이벤트 중 5초 내 누르면 재충전 성공!
+        btnWasp.addEventListener('click', () => {
+            pulseButton(btnWasp);
+
+            if (state.isEmergency) {
+                handleEmergencySuccess();
+                return;
+            }
+
+            // 평상시 클릭 시 귀여운 대기 안내
+            playBeep(660, 0.07, 'triangle', 0, 0.08);
+            playBeep(880, 0.09, 'triangle', 0.07, 0.08);
+            const prevHint = subHintText.textContent;
+            subHintText.textContent = '🐝 방전 위험 돌발이 뜨면 말벌 아저씨를 눌러주세요!';
+            setTimeout(() => {
+                if (!state.isEmergency && subHintText.textContent.startsWith('🐝 방전 위험')) {
+                    subHintText.textContent = prevHint;
+                }
+            }, 2200);
+        });
+
+        // 4) 꾸미기 버튼 클릭 (게이지 2/2 달성 시 활성화)
+        btnDressup.addEventListener('click', () => {
+            if (state.isEmergency || getTotalGauge() < 2) return;
+            pulseButton(btnDressup);
+            clearTimeout(state.sceneTimeoutId);
+
+            playSoundEffect('unlock');
+            setScene('dressup_select');
+        });
+
+        // 꾸미기 3종 선택 (딸기, 랫서, 토끼)
+        document.querySelectorAll('.outfit-choice-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const outfit = btn.dataset.outfit; // 'strawberry' | 'repanda' | 'rabbit'
+                playSoundEffect('success');
+                setScene(outfit);
+            });
+        });
+
+        // 돌발 테스트 버튼
+        testEmergencyBtn.addEventListener('click', () => {
+            triggerEmergency();
+        });
+
+        // 리셋 버튼 (처음 잠 상태로 초기화)
+        resetGameBtn.addEventListener('click', () => {
+            if (state.isEmergency) {
+                state.isEmergency = false;
+                if (state.emergencyTimerId) cancelAnimationFrame(state.emergencyTimerId);
+                shellEl.classList.remove('emergency-shake');
+                emergencyOverlay.classList.add('hidden');
+            }
+            clearTimeout(state.sceneTimeoutId);
+            state.heartUsed = 0;
+            state.durianUsed = 0;
+            state.emergencyTriggeredCount = 0;
+            updateStatusUI();
+            setScene('sleep');
+            playSoundEffect('sleep');
+        });
+
+        // 소리 토글
+        soundToggleBtn.addEventListener('click', () => {
+            state.soundEnabled = !state.soundEnabled;
+            soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+            soundLabel.textContent = state.soundEnabled ? '소리' : '음소거';
+            customVideoEl.muted = !state.soundEnabled;
+            if (state.soundEnabled) playBeep(784, 0.08, 'sine', 0, 0.1);
+        });
+
+        // 화면 확대/축소
+        function toggleZoom(force) {
+            state.isZoomed = typeof force === 'boolean' ? force : !state.isZoomed;
+            document.body.classList.toggle('screen-zoomed', state.isZoomed);
+            zoomToggleBtn.textContent = state.isZoomed ? '✕ 축소' : '🔍 확대';
+            setTimeout(resizeCanvas, 50);
+        }
+        zoomToggleBtn.addEventListener('click', () => toggleZoom());
+        zoomBackdrop.addEventListener('click', () => toggleZoom(false));
+
+        // ==========================================
+        // 9. 내장 2D 캐릭터 폴백 캔버스 (미디어 파일 미업로드 시 자동 작동)
+        // ==========================================
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.max(240, Math.floor(rect.width * dpr));
+            canvas.height = Math.max(180, Math.floor(rect.height * dpr));
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function drawMochiCharacter(ctx, cx, cy, scale, opts = {}) {
+            const {
+                bounceY = 0,
+                tilt = 0,
+                eyeType = 'normal',
+                mouthType = 'smile',
+                costume = null
+            } = opts;
+
+            ctx.save();
+            ctx.translate(cx, cy + bounceY);
+            ctx.rotate(tilt);
+            ctx.scale(scale, scale);
+
+            // 그림자
+            ctx.fillStyle = 'rgba(120, 100, 140, 0.18)';
+            ctx.beginPath();
+            ctx.ellipse(0, 44 - bounceY * 0.4, 36, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#635373';
+            ctx.lineWidth = 3;
+
+            // 귀
+            if (costume === 'rabbit') {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(-17, -48, 10, 28, -0.15, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ff9ec7';
+                ctx.beginPath();
+                ctx.ellipse(-17, -48, 5, 20, -0.15, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(17, -48, 10, 28, 0.15, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ff9ec7';
+                ctx.beginPath();
+                ctx.ellipse(17, -48, 5, 20, 0.15, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (costume === 'repanda') {
+                ctx.fillStyle = '#b45309';
+                ctx.beginPath();
+                ctx.arc(-26, -26, 13, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(26, -26, 13, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+            } else {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(-18, -41, 9.5, 22, -0.18, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffc2dd';
+                ctx.beginPath();
+                ctx.ellipse(-18, -41, 4.5, 14, -0.18, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(18, -41, 9.5, 22, 0.18, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffc2dd';
+                ctx.beginPath();
+                ctx.ellipse(18, -41, 4.5, 14, 0.18, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 몸통
+            if (costume === 'repanda') ctx.fillStyle = '#ea580c';
+            else if (costume === 'strawberry') ctx.fillStyle = '#fff1f2';
+            else ctx.fillStyle = '#ffffff';
+
+            ctx.beginPath();
+            ctx.moveTo(-38, 12);
+            ctx.bezierCurveTo(-42, -18, -24, -30, 0, -30);
+            ctx.bezierCurveTo(24, -30, 42, -18, 38, 12);
+            ctx.bezierCurveTo(40, 34, 22, 42, 0, 42);
+            ctx.bezierCurveTo(-22, 42, -40, 34, -38, 12);
+            ctx.fill(); ctx.stroke();
+
+            // 딸기 모자
+            if (costume === 'strawberry') {
+                ctx.fillStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.arc(0, -24, 22, Math.PI, 0);
+                ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath();
+                ctx.moveTo(0, -48);
+                ctx.lineTo(-14, -36);
+                ctx.lineTo(0, -40);
+                ctx.lineTo(14, -36);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+            }
+
+            // 랫서 무늬
+            if (costume === 'repanda') {
+                ctx.fillStyle = '#fffbeb';
+                ctx.beginPath();
+                ctx.ellipse(-14, -8, 6, 3.5, -0.2, 0, Math.PI * 2);
+                ctx.ellipse(14, -8, 6, 3.5, 0.2, 0, Math.PI * 2);
+                ctx.ellipse(0, 12, 16, 11, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 볼터치
+            ctx.fillStyle = 'rgba(255, 125, 175, 0.55)';
+            ctx.beginPath();
+            ctx.ellipse(-21, 8, 7, 4.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(21, 8, 7, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 눈
+            ctx.strokeStyle = '#4a3b59';
+            ctx.fillStyle = '#4a3b59';
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = 'round';
+
+            if (eyeType === 'closed') {
+                ctx.beginPath(); ctx.arc(-13, -1, 5, 0, Math.PI); ctx.stroke();
+                ctx.beginPath(); ctx.arc(13, -1, 5, 0, Math.PI); ctx.stroke();
+            } else if (eyeType === 'happy') {
+                ctx.beginPath(); ctx.arc(-13, 2, 5, Math.PI, 0); ctx.stroke();
+                ctx.beginPath(); ctx.arc(13, 2, 5, Math.PI, 0); ctx.stroke();
+            } else if (eyeType === 'panic') {
+                ctx.beginPath();
+                ctx.moveTo(-17, -4); ctx.lineTo(-10, 0); ctx.lineTo(-17, 4);
+                ctx.moveTo(17, -4); ctx.lineTo(10, 0); ctx.lineTo(17, 4);
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.arc(-13, 0, 3.6, 0, Math.PI * 2);
+                ctx.arc(13, 0, 3.6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 입
+            if (mouthType === 'sleep') {
+                ctx.fillStyle = '#ff9ebb';
+                ctx.beginPath(); ctx.arc(0, 9, 3, 0, Math.PI * 2); ctx.fill();
+            } else if (mouthType === 'open') {
+                ctx.fillStyle = '#ff7aa2';
+                ctx.beginPath(); ctx.arc(0, 10, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.arc(-3, 7, 3, 0, Math.PI);
+                ctx.arc(3, 7, 3, 0, Math.PI);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        function renderCanvasLoop(timestamp) {
+            if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+            const dt = (timestamp - state.lastFrameTime) / 1000;
+            state.lastFrameTime = timestamp;
+            state.animTime += dt;
+
+            if (!canvas.classList.contains('hidden')) {
+                const w = canvas.width;
+                const h = canvas.height;
+                const scale = Math.min(w / 320, h / 220);
+                const t = state.animTime;
+                const scene = state.currentScene;
+                const info = SCENE_INFO[scene] || SCENE_INFO.sleep;
+
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, info.bgTop);
+                grad.addColorStop(1, info.bgBottom);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+
+                const cx = w * 0.5;
+                const cy = h * 0.52;
+
+                if (scene === 'sleep' || scene === 'fail') {
+                    const breath = Math.sin(t * 2.5) * 2.5 * scale;
+                    drawMochiCharacter(ctx, cx, cy + 4 * scale, scale, {
+                        bounceY: breath,
+                        eyeType: 'closed',
+                        mouthType: 'sleep'
+                    });
+                } else if (scene === 'event') {
+                    const shake = Math.sin(t * 32) * 5 * scale;
+                    drawMochiCharacter(ctx, cx + shake, cy + 4 * scale, scale, {
+                        tilt: Math.sin(t * 24) * 0.12,
+                        eyeType: 'panic',
+                        mouthType: 'open'
+                    });
+                } else if (scene === 'durian') {
+                    const jump = -Math.abs(Math.sin(t * 7)) * 8 * scale;
+                    drawMochiCharacter(ctx, cx - 18 * scale, cy, scale, {
+                        bounceY: jump,
+                        eyeType: 'happy',
+                        mouthType: 'open'
+                    });
+                    ctx.font = `${Math.round(32 * scale)}px sans-serif`;
+                    ctx.fillText('🍈', cx + 22 * scale, cy + 16 * scale);
+                } else if (scene === 'goodmorning' || scene === 'success') {
+                    const jump = -Math.abs(Math.sin(t * 6)) * 13 * scale;
+                    drawMochiCharacter(ctx, cx, cy, scale * 1.05, {
+                        bounceY: jump,
+                        tilt: Math.sin(t * 6) * 0.12,
+                        eyeType: 'happy',
+                        mouthType: 'open'
+                    });
+                    if (scene === 'success') {
+                        ctx.font = `${Math.round(28 * scale)}px sans-serif`;
+                        ctx.fillText('🐝', cx + 38 * scale, cy - 16 * scale);
+                    }
+                } else if (scene === 'strawberry' || scene === 'repanda' || scene === 'rabbit') {
+                    const dance = -Math.abs(Math.sin(t * 5.5)) * 12 * scale;
+                    drawMochiCharacter(ctx, cx, cy, scale * 1.08, {
+                        bounceY: dance,
+                        tilt: Math.sin(t * 5.5) * 0.1,
+                        eyeType: scene === 'repanda' ? 'normal' : 'happy',
+                        mouthType: 'smile',
+                        costume: scene
+                    });
+                } else {
+                    drawMochiCharacter(ctx, cx, cy, scale);
+                }
+            }
+
+            requestAnimationFrame(renderCanvasLoop);
+        }
+
+        // ==========================================
+        // 10. 미디어 경로 확인 & 로컬 테스트 모달
+        // ==========================================
+        function buildMediaModalSlots() {
+            mediaSlotContainer.innerHTML = '';
+
+            Object.keys(DEFAULT_MEDIA_CONFIG).forEach(key => {
+                const cfg = DEFAULT_MEDIA_CONFIG[key];
+                const override = state.localOverrides[key];
+                const card = document.createElement('div');
+                card.className = 'p-3 rounded-2xl bg-slate-50/90 border border-pink-100 flex items-center justify-between gap-2';
+
+                card.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span>${cfg.emoji}</span>
+                            <span class="text-xs font-bold text-slate-800">${cfg.label}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 truncate mt-0.5">${cfg.desc}</div>
+                        <div class="text-[10px] ${override ? 'text-pink-600 font-bold' : 'text-sky-600'} truncate mt-0.5">
+                            ${override ? `✅ 로컬 테스트 중: ${override.name}` : `경로: ${cfg.url}`}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <label class="px-2.5 py-1.5 rounded-xl bg-white border border-pink-300 text-[11px] text-pink-600 hover:bg-pink-50 cursor-pointer shadow-2xs">
+                            파일 테스트
+                            <input type="file" accept="video/*,image/*" data-file-slot="${key}" class="hidden">
+                        </label>
+                    </div>
+                `;
+
+                mediaSlotContainer.appendChild(card);
+            });
+
+            mediaSlotContainer.querySelectorAll('input[data-file-slot]').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const key = e.target.dataset.fileSlot;
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+
+                    if (state.localOverrides[key]?.url) {
+                        URL.revokeObjectURL(state.localOverrides[key].url);
+                    }
+
+                    const isImage = file.type.startsWith('image/');
+                    state.localOverrides[key] = {
+                        url: URL.createObjectURL(file),
+                        type: isImage ? 'image' : 'video',
+                        name: file.name
+                    };
+
+                    buildMediaModalSlots();
+                    if (state.currentScene === key) setScene(key);
+                });
+            });
+        }
+
+        openMediaModalBtn.addEventListener('click', () => {
+            buildMediaModalSlots();
+            mediaModal.classList.remove('hidden');
+        });
+        closeMediaModalBtn.addEventListener('click', () => mediaModal.classList.add('hidden'));
+        doneMediaModalBtn.addEventListener('click', () => mediaModal.classList.add('hidden'));
+
+        clearAllMediaBtn.addEventListener('click', () => {
+            Object.keys(state.localOverrides).forEach(k => {
+                if (state.localOverrides[k]?.url) {
+                    URL.revokeObjectURL(state.localOverrides[k].url);
+                }
+            });
+            state.localOverrides = {};
+            buildMediaModalSlots();
+            setScene(state.currentScene);
+        });
+
+        // ==========================================
+        // 11. 초기 실행
+        // ==========================================
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            updateStatusUI();
+            setScene('sleep'); // 기본 상태: sleep.jpg + Zzz 낙하 + "누늘 못 떠"
+            requestAnimationFrame(renderCanvasLoop);
+        });
+    </script>
+</body>
+</html>
